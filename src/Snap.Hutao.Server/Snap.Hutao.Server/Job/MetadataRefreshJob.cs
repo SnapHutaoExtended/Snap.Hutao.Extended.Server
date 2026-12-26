@@ -7,6 +7,7 @@ using Snap.Hutao.Server.Service.Metadata;
 
 namespace Snap.Hutao.Server.Job;
 
+[DisallowConcurrentExecution]
 public sealed class MetadataRefreshJob : IJob
 {
     private readonly MetadataRefreshService metadataRefreshService;

@@ -8,6 +8,7 @@ using Snap.Hutao.Server.Model.Entity;
 using Snap.Hutao.Server.Model.Metadata;
 using Snap.Hutao.Server.Option;
 using Snap.Hutao.Server.Service.Metadata.Model;
+using System.Data.Common;
 
 namespace Snap.Hutao.Server.Service.Metadata;
 
@@ -23,6 +24,7 @@ public sealed class MetadataRefreshService
     private readonly MetadataDbContext metadataDbContext;
     private readonly string repoDirectory;
     private readonly bool usesSnapshot;
+    private int changes;
 
     public MetadataRefreshService(
         ILogger<MetadataRefreshService> logger,
@@ -38,33 +40,108 @@ public sealed class MetadataRefreshService
 
     public async Task RefreshAllAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         await EnsureGitRepo(cancellationToken).ConfigureAwait(false);
-
-        logger.LogInformation("开始全量刷新元数据（15种语言）");
-
-        foreach (string locale in Locales)
+        int? previousTimeout = metadataDbContext.Database.GetCommandTimeout();
+        var failures = new List<Exception>();
+        int total = 0;
+        Stopwatch timer = Stopwatch.StartNew();
+        try
         {
-            logger.LogInformation("正在处理语言: {Locale}", locale);
-            await RefreshByLocaleAsync(locale, cancellationToken).ConfigureAwait(false);
+            if (previousTimeout is null or (> 0 and < 120))
+            {
+                metadataDbContext.Database.SetCommandTimeout(120);
+            }
+
+            foreach (string locale in Locales)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    int count = await RefreshLocaleAsync(locale, cancellationToken).ConfigureAwait(false);
+                    total += count;
+                    logger.LogInformation("[{Locale}] 元数据刷新完成，变更 {Count} 行", locale, count);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException && !cancellationToken.IsCancellationRequested)
+                {
+                    failures.Add(ex);
+                    logger.LogError(ex, "[{Locale}] 元数据刷新失败，保留上次提交的版本", locale);
+                }
+            }
+
+            if (failures.Count != 0)
+            {
+                throw new AggregateException($"Metadata refresh failed for {failures.Count} locale(s).", failures);
+            }
+
+            logger.LogInformation("元数据刷新完成，{Locales} 种语言，变更 {Count} 行，耗时 {Seconds:F2} 秒", Locales.Length, total, timer.Elapsed.TotalSeconds);
+        }
+        finally
+        {
+            metadataDbContext.Database.SetCommandTimeout(previousTimeout);
+        }
+    }
+
+    private static bool IsTransient(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is TimeoutException or DbException { IsTransient: true })
+            {
+                return true;
+            }
         }
 
-        await RefreshKnownItemsAsync(cancellationToken).ConfigureAwait(false);
+        return false;
+    }
 
-        logger.LogInformation("全量刷新元数据完成");
+    private async Task<int> RefreshLocaleAsync(string locale, CancellationToken cancellationToken)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                changes = 0;
+
+                // Commit the locale and its derived data together. Disposal rolls back failed writes.
+                using var transaction = await metadataDbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+                await RefreshByLocaleAsync(locale, cancellationToken).ConfigureAwait(false);
+                if (locale == "CHS")
+                {
+                    await RefreshKnownItemsAsync(cancellationToken).ConfigureAwait(false);
+                }
+
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return changes;
+            }
+            catch (Exception ex) when (attempt < 3 && !cancellationToken.IsCancellationRequested && IsTransient(ex))
+            {
+                logger.LogWarning("[{Locale}] 元数据刷新暂时失败，准备第 {Attempt} 次重试", locale, attempt);
+                await Task.Delay(TimeSpan.FromSeconds(attempt), cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                metadataDbContext.ChangeTracker.Clear();
+            }
+        }
     }
 
     private async Task RefreshByLocaleAsync(string locale, CancellationToken cancellationToken)
     {
         string localePath = Path.Combine(repoDirectory, "Genshin", locale);
+        string manifest = await File.ReadAllTextAsync(Path.Combine(localePath, "Meta.json"), cancellationToken).ConfigureAwait(false);
+        var entries = JsonSerializer.Deserialize<Dictionary<string, string>>(manifest)
+            ?? throw new InvalidDataException("Missing metadata manifest.");
 
-        if (!Directory.Exists(localePath))
+        var expectedAvatars = entries.Keys.Where(key => key.StartsWith("Avatar/", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        string[] avatarFiles = Directory.GetFiles(Path.Combine(localePath, "Avatar"), "*.json");
+        if (expectedAvatars.Count == 0 || !expectedAvatars.SetEquals(avatarFiles.Select(file => "Avatar/" + Path.GetFileNameWithoutExtension(file))))
         {
-            logger.LogWarning("语言目录不存在: {Path}", localePath);
-            return;
+            throw new InvalidDataException("The avatar directory does not match Meta.json.");
         }
 
-        await RefreshTableAsync(locale, localePath, "Achievement.json", typeof(MetadataAchievement),
-            () => metadataDbContext.Achievements.Where(a => a.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Achievement.json",
+            metadataDbContext.Achievements.Where(a => a.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Achievement>>(json);
@@ -84,8 +161,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "AchievementGoal.json", typeof(MetadataAchievementGoal),
-            () => metadataDbContext.AchievementGoals.Where(a => a.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "AchievementGoal.json",
+            metadataDbContext.AchievementGoals.Where(a => a.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<AchievementGoal>>(json);
@@ -100,8 +177,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "BeyondItem.json", typeof(MetadataBeyondItem),
-            () => metadataDbContext.BeyondItems.Where(b => b.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "BeyondItem.json",
+            metadataDbContext.BeyondItems.Where(b => b.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<BeyondItem>>(json);
@@ -117,8 +194,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Chapter.json", typeof(MetadataChapter),
-            () => metadataDbContext.Chapters.Where(c => c.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Chapter.json",
+            metadataDbContext.Chapters.Where(c => c.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Chapter>>(json);
@@ -135,8 +212,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "DisplayItem.json", typeof(MetadataDisplayItem),
-            () => metadataDbContext.DisplayItems.Where(d => d.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "DisplayItem.json",
+            metadataDbContext.DisplayItems.Where(d => d.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<DisplayItem>>(json);
@@ -152,8 +229,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Furniture.json", typeof(MetadataFurniture),
-            () => metadataDbContext.Furniture.Where(f => f.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Furniture.json",
+            metadataDbContext.Furniture.Where(f => f.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Furniture>>(json);
@@ -171,8 +248,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "FurnitureMake.json", typeof(MetadataFurnitureMake),
-            () => metadataDbContext.FurnitureMakes.Where(f => f.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "FurnitureMake.json",
+            metadataDbContext.FurnitureMakes.Where(f => f.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<FurnitureMake>>(json);
@@ -186,8 +263,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "FurnitureSuite.json", typeof(MetadataFurnitureSuite),
-            () => metadataDbContext.FurnitureSuites.Where(f => f.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "FurnitureSuite.json",
+            metadataDbContext.FurnitureSuites.Where(f => f.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<FurnitureSuite>>(json);
@@ -202,8 +279,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "FurnitureType.json", typeof(MetadataFurnitureType),
-            () => metadataDbContext.FurnitureTypes.Where(f => f.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "FurnitureType.json",
+            metadataDbContext.FurnitureTypes.Where(f => f.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<FurnitureType>>(json);
@@ -219,8 +296,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "HyperLinkName.json", typeof(MetadataHyperLinkName),
-            () => metadataDbContext.HyperLinkNames.Where(h => h.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "HyperLinkName.json",
+            metadataDbContext.HyperLinkNames.Where(h => h.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<HyperLinkName>>(json);
@@ -233,8 +310,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Material.json", typeof(MetadataMaterial),
-            () => metadataDbContext.Materials.Where(m => m.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Material.json",
+            metadataDbContext.Materials.Where(m => m.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Material>>(json);
@@ -252,8 +329,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Monster.json", typeof(MetadataMonster),
-            () => metadataDbContext.Monsters.Where(m => m.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Monster.json",
+            metadataDbContext.Monsters.Where(m => m.Locale == locale), static row => row.DescribeId, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Monster>>(json);
@@ -270,8 +347,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "NameCard.json", typeof(MetadataNameCard),
-            () => metadataDbContext.NameCards.Where(n => n.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "NameCard.json",
+            metadataDbContext.NameCards.Where(n => n.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<NameCard>>(json);
@@ -286,8 +363,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "ProfilePicture.json", typeof(MetadataProfilePicture),
-            () => metadataDbContext.ProfilePictures.Where(p => p.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "ProfilePicture.json",
+            metadataDbContext.ProfilePictures.Where(p => p.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<ProfilePicture>>(json);
@@ -302,8 +379,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Reliquary.json", typeof(MetadataReliquary),
-            () => metadataDbContext.Reliquaries.Where(r => r.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Reliquary.json",
+            metadataDbContext.Reliquaries.Where(r => r.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Reliquary>>(json);
@@ -324,8 +401,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "ReliquarySet.json", typeof(MetadataReliquarySet),
-            () => metadataDbContext.ReliquarySets.Where(r => r.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "ReliquarySet.json",
+            metadataDbContext.ReliquarySets.Where(r => r.Locale == locale), static row => row.SetId, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<ReliquarySet>>(json);
@@ -341,8 +418,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "RoleCombatSchedule.json", typeof(MetadataRoleCombatSchedule),
-            () => metadataDbContext.RoleCombatSchedules.Where(r => r.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "RoleCombatSchedule.json",
+            metadataDbContext.RoleCombatSchedules.Where(r => r.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<RoleCombatSchedule>>(json);
@@ -358,8 +435,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "TowerSchedule.json", typeof(MetadataTowerSchedule),
-            () => metadataDbContext.TowerSchedules.Where(t => t.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "TowerSchedule.json",
+            metadataDbContext.TowerSchedules.Where(t => t.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<TowerSchedule>>(json);
@@ -376,8 +453,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Combine.json", typeof(MetadataCombine),
-            () => metadataDbContext.Combines.Where(c => c.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Combine.json",
+            metadataDbContext.Combines.Where(c => c.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Combine>>(json);
@@ -395,8 +472,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "MainQuest.json", typeof(MetadataMainQuest),
-            () => metadataDbContext.MainQuests.Where(m => m.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "MainQuest.json",
+            metadataDbContext.MainQuests.Where(m => m.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<MainQuest>>(json);
@@ -421,8 +498,8 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        await RefreshTableAsync(locale, localePath, "Weapon.json", typeof(MetadataWeapon),
-            () => metadataDbContext.Weapons.Where(w => w.Locale == locale), cancellationToken,
+        await RefreshTableAsync(locale, localePath, "Weapon.json",
+            metadataDbContext.Weapons.Where(w => w.Locale == locale), static row => row.Id, cancellationToken,
             (json, loc) =>
             {
                 var items = JsonSerializer.Deserialize<List<Weapon>>(json);
@@ -442,277 +519,87 @@ public sealed class MetadataRefreshService
                 }).ToList();
             }).ConfigureAwait(false);
 
-        // Avatars are in a scattered directory
-        await RefreshAvatarsAsync(locale, localePath, cancellationToken).ConfigureAwait(false);
-
-        // GachaEvents
-        await RefreshGachaEventsAsync(locale, localePath, cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task RefreshAvatarsAsync(string locale, string localePath, CancellationToken cancellationToken)
-    {
-        string avatarDir = Path.Combine(localePath, "Avatar");
-        if (!Directory.Exists(avatarDir))
-        {
-            return;
-        }
-
-        try
-        {
-            var entities = new List<MetadataAvatar>();
-
-            foreach (string file in Directory.GetFiles(avatarDir, "*.json"))
+        await RefreshTableAsync(locale, localePath, "GachaEvent.json",
+            metadataDbContext.GachaEvents.Where(g => g.Locale == locale), static row => (row.Version, row.Name, row.Order), cancellationToken,
+            (json, loc) =>
             {
-                string json = await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
-                var avatar = JsonSerializer.Deserialize<Avatar>(json);
-                if (avatar != null)
+                var events = JsonSerializer.Deserialize<List<GachaEvent>>(json);
+                return events?.Select(e => new GachaEventInfo
                 {
-                    entities.Add(new MetadataAvatar
-                    {
-                        Id = avatar.Id,
-                        Locale = locale,
-                        Name = avatar.Name,
-                        Description = avatar.Description,
-                        Quality = avatar.Quality,
-                        Weapon = avatar.Weapon,
-                        Icon = avatar.Icon,
-                        SideIcon = avatar.SideIcon,
-                        Sort = avatar.Sort,
-                        Body = avatar.Body,
-                        BaseValue = avatar.BaseValue.GetRawText(),
-                        GrowCurves = avatar.GrowCurves.GetRawText(),
-                        SkillDepot = avatar.SkillDepot.GetRawText(),
-                        FetterInfo = avatar.FetterInfo?.GetRawText(),
-                        Costumes = avatar.Costumes?.GetRawText(),
-                    });
-                }
-            }
+                    Version = e.Version,
+                    Name = e.Name,
+                    Locale = loc,
+                    Order = (uint)e.Order,
+                    From = DateTime.Parse(e.From),
+                    To = DateTime.Parse(e.To),
+                    UpOrangeList = e.UpOrangeList.GetRawText(),
+                    Type = (GachaConfigType)e.Type,
+                }).ToList();
+            }).ConfigureAwait(false);
 
-            if (entities.Count > 0)
-            {
-                await using var transaction = await metadataDbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-                try
-                {
-                    await metadataDbContext.Avatars.Where(a => a.Locale == locale).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-                    await metadataDbContext.Avatars.AddRangeAsync(entities, cancellationToken).ConfigureAwait(false);
-                    await metadataDbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-                    logger.LogInformation("[{Locale}] avatars: {Count} 条", locale, entities.Count);
-                }
-                catch
-                {
-                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                    throw;
-                }
-            }
-        }
-        catch (Exception ex)
+        var avatars = new List<MetadataAvatar>();
+        foreach (string file in avatarFiles)
         {
-            logger.LogError(ex, "[{Locale}] 刷新 avatars 失败", locale);
-        }
-    }
-
-    private async Task RefreshGachaEventsAsync(string locale, string localePath, CancellationToken cancellationToken)
-    {
-        try
-        {
-            string filePath = Path.Combine(localePath, "GachaEvent.json");
-            if (!File.Exists(filePath))
+            string json = await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
+            var avatar = JsonSerializer.Deserialize<Avatar>(json);
+            if (avatar is null || avatar.Id.ToString() != Path.GetFileNameWithoutExtension(file))
             {
-                return;
+                throw new InvalidDataException($"Invalid avatar file: {Path.GetFileName(file)}");
             }
 
-            string json = await File.ReadAllTextAsync(filePath, cancellationToken).ConfigureAwait(false);
-            var events = JsonSerializer.Deserialize<List<GachaEvent>>(json);
-            if (events == null || events.Count == 0)
+            avatars.Add(new MetadataAvatar
             {
-                return;
-            }
-
-            var entities = events.Select(e => new GachaEventInfo
-            {
-                Version = e.Version,
-                Name = e.Name,
+                Id = avatar.Id,
                 Locale = locale,
-                Order = (uint)e.Order,
-                From = DateTime.Parse(e.From),
-                To = DateTime.Parse(e.To),
-                UpOrangeList = e.UpOrangeList.GetRawText(),
-                Type = (GachaConfigType)e.Type,
-            }).ToList();
+                Name = avatar.Name,
+                Description = avatar.Description,
+                Quality = avatar.Quality,
+                Weapon = avatar.Weapon,
+                Icon = avatar.Icon,
+                SideIcon = avatar.SideIcon,
+                Sort = avatar.Sort,
+                Body = avatar.Body,
+                BaseValue = avatar.BaseValue.GetRawText(),
+                GrowCurves = avatar.GrowCurves.GetRawText(),
+                SkillDepot = avatar.SkillDepot.GetRawText(),
+                FetterInfo = avatar.FetterInfo?.GetRawText(),
+                Costumes = avatar.Costumes?.GetRawText(),
+            });
+        }
 
-            await using var transaction = await metadataDbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-            try
-            {
-                await metadataDbContext.GachaEvents.Where(g => g.Locale == locale).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-                await metadataDbContext.GachaEvents.AddRangeAsync(entities, cancellationToken).ConfigureAwait(false);
-                await metadataDbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-                logger.LogInformation("[{Locale}] gacha_events: {Count} 条", locale, entities.Count);
-            }
-            catch
-            {
-                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                throw;
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[{Locale}] 刷新 gacha_events 失败", locale);
-        }
+        changes += await MetadataTableUpdater.ApplyAsync(metadataDbContext, metadataDbContext.Avatars.Where(a => a.Locale == locale),
+            avatars, static row => row.Id, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task RefreshTableAsync<TEntity>(
+    private async Task RefreshTableAsync<TEntity, TKey>(
         string locale,
         string localePath,
         string fileName,
-        Type tableType,
-        Func<IQueryable<TEntity>> query,
+        IQueryable<TEntity> query,
+        Func<TEntity, TKey> key,
         CancellationToken cancellationToken,
         Func<string, string, List<TEntity>?> converter)
         where TEntity : class
+        where TKey : notnull
     {
-        try
-        {
-            string filePath = Path.Combine(localePath, fileName);
-            if (!File.Exists(filePath))
-            {
-                logger.LogWarning("[{Locale}] 文件不存在: {File}", locale, fileName);
-                return;
-            }
-
-            string json = await File.ReadAllTextAsync(filePath, cancellationToken).ConfigureAwait(false);
-            var entities = converter(json, locale);
-
-            if (entities != null && entities.Count > 0)
-            {
-                await using var transaction = await metadataDbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-                try
-                {
-                    await query().ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-                    await metadataDbContext.AddRangeAsync(entities, cancellationToken).ConfigureAwait(false);
-                    await metadataDbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-                    logger.LogInformation("[{Locale}] {Table}: {Count} 条", locale, TableName(fileName), entities.Count);
-                }
-                catch
-                {
-                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                    throw;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[{Locale}] 刷新 {Table} 失败", locale, TableName(fileName));
-        }
-    }
-
-    private string TableName(string fileName)
-    {
-        return Path.GetFileNameWithoutExtension(fileName);
+        string json = await File.ReadAllTextAsync(Path.Combine(localePath, fileName), cancellationToken).ConfigureAwait(false);
+        var entities = converter(json, locale) ?? throw new InvalidDataException($"Invalid metadata: {fileName}");
+        changes += await MetadataTableUpdater.ApplyAsync(metadataDbContext, query, entities, key, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task RefreshKnownItemsAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            logger.LogInformation("开始刷新已知物品元数据");
-
-            await EnsureGitRepo(cancellationToken).ConfigureAwait(false);
-
-            string chsPath = Path.Combine(repoDirectory, "Genshin", "CHS");
-
-            var knownItems = new List<KnownItem>();
-
-            // Read Material.json
-            string materialPath = Path.Combine(chsPath, "Material.json");
-            if (File.Exists(materialPath))
-            {
-                string json = await File.ReadAllTextAsync(materialPath, cancellationToken).ConfigureAwait(false);
-                var materials = JsonSerializer.Deserialize<List<Material>>(json);
-                if (materials != null)
-                {
-                    foreach (var m in materials)
-                    {
-                        AddKnownItem(knownItems, m.Id, m.RankLevel);
-                    }
-                }
-            }
-
-            // Read DisplayItem.json
-            string displayItemPath = Path.Combine(chsPath, "DisplayItem.json");
-            if (File.Exists(displayItemPath))
-            {
-                string json = await File.ReadAllTextAsync(displayItemPath, cancellationToken).ConfigureAwait(false);
-                var displayItems = JsonSerializer.Deserialize<List<DisplayItem>>(json);
-                if (displayItems != null)
-                {
-                    foreach (var d in displayItems)
-                    {
-                        AddKnownItem(knownItems, d.Id, d.RankLevel);
-                    }
-                }
-            }
-
-            // Read Weapon.json
-            string weaponPath = Path.Combine(chsPath, "Weapon.json");
-            if (File.Exists(weaponPath))
-            {
-                string json = await File.ReadAllTextAsync(weaponPath, cancellationToken).ConfigureAwait(false);
-                var weapons = JsonSerializer.Deserialize<List<Weapon>>(json);
-                if (weapons != null)
-                {
-                    foreach (var w in weapons)
-                    {
-                        AddKnownItem(knownItems, w.Id, w.RankLevel);
-                    }
-                }
-            }
-
-            // Read Avatar/*.json scattered
-            string avatarDir = Path.Combine(chsPath, "Avatar");
-            if (Directory.Exists(avatarDir))
-            {
-                foreach (string file in Directory.GetFiles(avatarDir, "*.json"))
-                {
-                    string avatarJson = await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
-                    var avatar = JsonSerializer.Deserialize<Avatar>(avatarJson);
-                    if (avatar != null)
-                    {
-                        AddKnownItem(knownItems, avatar.Id, avatar.Quality);
-                    }
-                }
-            }
-
-            // Bulk replace
-            await using var transaction = await metadataDbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-            try
-            {
-                await metadataDbContext.KnownItems.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-                await metadataDbContext.KnownItems.AddRangeAsync(knownItems, cancellationToken).ConfigureAwait(false);
-                await metadataDbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-                logger.LogInformation("成功更新已知物品元数据，共 {Count} 条记录", knownItems.Count);
-            }
-            catch
-            {
-                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                throw;
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "刷新已知物品元数据时发生错误");
-        }
-    }
-
-    private void AddKnownItem(List<KnownItem> knownItems, uint id, uint quality)
-    {
-        if (!knownItems.Any(x => x.Id == id))
-        {
-            knownItems.Add(new KnownItem { Id = id, Quality = quality });
-        }
+        // Read back the validated CHS data in the same transaction, preserving the original precedence.
+        var items = await metadataDbContext.Materials.Where(x => x.Locale == "CHS")
+            .Select(x => new KnownItem { Id = x.Id, Quality = x.RankLevel }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        items.AddRange(await metadataDbContext.DisplayItems.Where(x => x.Locale == "CHS")
+            .Select(x => new KnownItem { Id = x.Id, Quality = x.RankLevel }).ToListAsync(cancellationToken).ConfigureAwait(false));
+        items.AddRange(await metadataDbContext.Weapons.Where(x => x.Locale == "CHS")
+            .Select(x => new KnownItem { Id = x.Id, Quality = x.RankLevel }).ToListAsync(cancellationToken).ConfigureAwait(false));
+        items.AddRange(await metadataDbContext.Avatars.Where(x => x.Locale == "CHS")
+            .Select(x => new KnownItem { Id = x.Id, Quality = x.Quality }).ToListAsync(cancellationToken).ConfigureAwait(false));
+        changes += await MetadataTableUpdater.ApplyAsync(metadataDbContext, metadataDbContext.KnownItems,
+            items.DistinctBy(x => x.Id).ToList(), static row => row.Id, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task EnsureGitRepo(CancellationToken cancellationToken = default)
@@ -735,8 +622,7 @@ public sealed class MetadataRefreshService
 
         if (gitRepo == null)
         {
-            logger.LogError("未找到Snap.Metadata仓库配置");
-            return;
+            throw new InvalidOperationException("Missing Snap.Metadata repository configuration.");
         }
 
         FetchOptions fetchOptions = new()

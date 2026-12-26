@@ -8,6 +8,14 @@ See the [Snap.Hutao.Extended deployment project](https://github.com/SnapHutaoExt
 for the current two-service topology, private configuration and persistent
 data paths.
 
+## Server metadata snapshots
+
+Set `App__MetadataSnapshotDirectory` to the directory containing `Genshin`. Use a complete snapshot with all 15 locales. Each locale needs `Meta.json`, every referenced avatar file and the tables read by `MetadataRefreshService`. Finish preparing the snapshot before swapping it into service.
+
+Startup and daily refreshes use a single Quartz job. The job compares each locale with the database and writes changed rows only. A locale and its derived data commit together. Missing files, empty tables, invalid rows and persistent database errors roll back that locale and fail the job. Other locales can still refresh. Check the log for the number of changed rows and the duration. A second run with identical input should report zero changes.
+
+To run the full snapshot test, point `HUTAO_EXPORT_TEST_MYSQL` at an isolated MySQL 8.4 instance and `HUTAO_METADATA_TEST_SNAPSHOT` at a separate snapshot copy. Run `dotnet test src/Snap.Hutao.Server/Snap.Hutao.Server.Tests --filter FullyQualifiedName~MetadataRefreshTests`. The test creates and drops its own randomly named database.
+
 ## Upstream documentation
 # Snap.Hutao.Server
 胡桃的服务端
