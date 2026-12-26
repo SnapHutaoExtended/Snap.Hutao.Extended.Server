@@ -150,7 +150,7 @@ function IntegrationSteps({ origin, clientId, redirectUri, scope }: { origin: st
         <div><dt className="inline font-mono">429 slow_down / 503</dt><dd className="text-muted-foreground">{t('retryError')}</dd></div>
       </dl>
       <p>{t('revokeDetail')}</p>
-      <a href="https://github.com/FurinaChronicle/Snap.Furina.Server/blob/main/docs/desktop-authorization.md"
+      <a href="https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Server/blob/main/docs/desktop-authorization.md"
         className="inline-flex rounded-sm font-medium text-primary underline underline-offset-4" target="_blank" rel="noreferrer">
         {t('reference')}
       </a>

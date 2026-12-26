@@ -351,7 +351,7 @@ public static class Program
         app.UseSwaggerUI(option =>
         {
             option.RoutePrefix = "doc";
-            option.DocumentTitle = "Hutao API Documentation";
+            option.DocumentTitle = "Snap.Hutao.Extended API Documentation";
             option.InjectStylesheet("/css/style.css");
 
             option.SwaggerEndpoint("/swagger/SpiralAbyss/swagger.json", "深渊统计");

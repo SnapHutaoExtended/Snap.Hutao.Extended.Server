@@ -151,7 +151,7 @@ public sealed class GachaWebExportTests
         using JsonDocument document = JsonDocument.Parse(JsonSerializer.Serialize(export));
         JsonElement root = document.RootElement;
         Assert.Equal("v4.1", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal("Snap Hutao Server", root.GetProperty("info").GetProperty("export_app").GetString());
+        Assert.Equal("Snap.Hutao.Extended.Server", root.GetProperty("info").GetProperty("export_app").GetString());
         Assert.True(root.GetProperty("info").GetProperty("export_timestamp").GetInt64() > 0);
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("info").GetProperty("export_app_version").GetString()));
         JsonElement hk4e = root.GetProperty("hk4e");

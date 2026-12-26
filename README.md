@@ -1,10 +1,10 @@
-# Snap.Furina Server
+# Snap.Hutao.Extended.Server
 
-Snap.Furina Cloud and Passport at https://hutao.dakang233.com. This project
+Snap.Hutao.Extended Cloud and Passport at https://hutao.dakang233.com. This project
 uses Snap.Hutao.Server revision d23117b6efbd1073a488f06144270134259c2a76 as
 its source baseline. Upstream attribution and license are preserved.
 
-See the [Snap.Furina deployment project](https://github.com/FurinaChronicle/Snap.Furina.Deployment)
+See the [Snap.Hutao.Extended deployment project](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Deployment)
 for the current two-service topology, private configuration and persistent
 data paths.
 

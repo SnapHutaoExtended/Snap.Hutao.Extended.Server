@@ -11,7 +11,8 @@ import { localPath, type Locale } from '@/i18n/routing';
 
 const resources = [
   ['docs', '/doc/index.html'],
-  ['site', 'https://github.com/FurinaChronicle'],
+  ['site', '/docs/'],
+  ['downloadApp', '/docs/download'],
   ['uigf', 'https://uigf.org/'],
 ] as const;
 
@@ -97,7 +98,7 @@ export function PortalHeader({ navigation }: { navigation?: React.ReactNode }) {
         <Link className="brand" href={localPath()}>
           {/* The icon comes from the existing ASP.NET static assets. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/favicon.ico" width={32} height={32} alt="" />
+          <img src="/extended-logo.png" width={32} height={32} alt="" />
           <span>{t('brand')}</span>
         </Link>
         <div className="header-tools">
@@ -177,7 +178,7 @@ export function PortalFooter() {
   return (
     <footer className="site-footer">
       <div className="site-width footer-inner">
-        <span>© DGP Studio · SnapHutaoRemasteringProject</span>
+        <span>© DGP Studio · SnapHutaoRemasteringProject · SnapHutaoExtended</span>
         <nav aria-label={t('resources')}>
           {resources.map(([label, url]) => <a key={label} href={url}>{t(label)}</a>)}
         </nav>

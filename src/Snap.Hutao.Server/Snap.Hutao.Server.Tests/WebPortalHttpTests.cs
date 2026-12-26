@@ -60,6 +60,45 @@ public sealed class WebPortalHttpTests
     private const string LoginCaptcha = """{"success":true,"hostname":"export.example.com","action":"web_login"}""";
 
     [Fact]
+    public async Task DocumentationLinksUseBrowserLocaleAndKeepApiDocumentationSeparate()
+    {
+        using ExportTestEnvironment environment = new();
+        await using WebApplication app = await CreateServerAsync(environment);
+        using HttpClient client = app.GetTestClient();
+        foreach ((string language, string locale) in new[]
+        {
+            ("zh-CN", "zh"), ("zh-Hant-TW", "tw"), ("en-US", "en"), ("ru-RU", "ru"),
+            ("id-ID", "id"), ("ja-JP", "jp"), ("de, en;q=0.5, ja;q=0", "en"), ("*", "zh"),
+        })
+        {
+            using HttpRequestMessage update = new(HttpMethod.Get, "/statements/latest.html?ref=desktop");
+            update.Headers.AcceptLanguage.ParseAdd(language);
+            using HttpResponseMessage redirect = await client.SendAsync(update);
+            Assert.Equal(HttpStatusCode.Redirect, redirect.StatusCode);
+            Assert.Equal($"/docs/{locale}/statements/latest.html?ref=desktop", redirect.Headers.Location?.OriginalString);
+            Assert.True(redirect.Headers.CacheControl?.NoStore);
+            Assert.Contains("Accept-Language", redirect.Headers.Vary);
+
+            foreach (string link in new[] { "statements/tos.html", "statements/privacy-notice.html", "statements/bug-report.html", "statements/latest.html", "download" })
+            {
+                using HttpRequestMessage request = new(HttpMethod.Get, "/docs/" + link + "?ref=app");
+                request.Headers.AcceptLanguage.ParseAdd(language);
+                using HttpResponseMessage response = await client.SendAsync(request);
+                Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+                Assert.Equal($"/docs/{locale}/{link}?ref=app", response.Headers.Location?.OriginalString);
+                Assert.True(response.Headers.CacheControl?.NoStore);
+                Assert.Contains("Accept-Language", response.Headers.Vary);
+            }
+        }
+
+        foreach (string url in new[] { "/doc/index.html", "/docs/zh/statements/tos.html", "/docs/LICENSE.txt", "/docs/assets/main.js" })
+        {
+            using HttpResponseMessage response = await client.GetAsync(url);
+            Assert.Null(response.Headers.Location);
+        }
+    }
+
+    [Fact]
     public async Task PasswordSessionRequiresCsrfAndLogoutRevokesTheCookie()
     {
         using ExportTestEnvironment environment = new();

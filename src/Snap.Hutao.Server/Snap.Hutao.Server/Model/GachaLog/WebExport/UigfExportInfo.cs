@@ -9,7 +9,7 @@ public sealed class UigfExportInfo
     public required long ExportTimestamp { get; init; }
 
     [JsonPropertyName("export_app")]
-    public string ExportApp { get; init; } = "Snap Hutao Server";
+    public string ExportApp { get; init; } = "Snap.Hutao.Extended.Server";
 
     [JsonPropertyName("export_app_version")]
     public required string ExportAppVersion { get; init; }
