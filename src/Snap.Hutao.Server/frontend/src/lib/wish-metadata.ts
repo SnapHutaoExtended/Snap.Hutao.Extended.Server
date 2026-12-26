@@ -9,8 +9,8 @@ type EventSource = {
 };
 
 export const metadataRefreshInterval = 6 * 60 * 60 * 1000;
-const metadataOrigin = '/_assets/metadata/Genshin';
-const imageOrigin = '/_assets/static';
+const metadataOrigin = 'https://static-hutao.dakang233.com/static/metadata/Genshin';
+const imageOrigin = 'https://static-hutao.dakang233.com/static/raw';
 const bannerOrigins = new Set([
   'https://sdk.hoyoverse.com',
   'https://sdk-webstatic.mihoyo.com',

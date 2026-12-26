@@ -11,8 +11,8 @@ import { localPath, type Locale } from '@/i18n/routing';
 
 const resources = [
   ['docs', '/doc/index.html'],
-  ['site', '/docs/'],
-  ['downloadApp', '/docs/download'],
+  ['site', 'https://docs.hutao.dakang233.com/'],
+  ['downloadApp', 'https://docs.hutao.dakang233.com/download.html'],
   ['uigf', 'https://uigf.org/'],
 ] as const;
 
@@ -98,7 +98,7 @@ export function PortalHeader({ navigation }: { navigation?: React.ReactNode }) {
         <Link className="brand" href={localPath()}>
           {/* The icon comes from the existing ASP.NET static assets. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/extended-logo.png" width={32} height={32} alt="" />
+          <img src={`${process.env.NEXT_PUBLIC_PORTAL_ASSETS}/extended-logo.png`} width={32} height={32} alt="" />
           <span>{t('brand')}</span>
         </Link>
         <div className="header-tools">

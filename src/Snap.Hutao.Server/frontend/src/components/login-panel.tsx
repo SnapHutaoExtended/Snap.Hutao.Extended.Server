@@ -139,7 +139,7 @@ export function LoginPanel() {
                 </form>
                 <div className="login-divider"><Separator /><span>{t('or')}</span><Separator /></div>
                 <Button type="button" variant="outline" className="w-full" disabled={!!pending} onClick={() => void signIn('github')}>
-                  {pending === 'github' ? <ActionProgress /> : <Image className="github-mark" src="/github-mark.svg" alt="" width={18} height={18} />} {t('github')}
+                  {pending === 'github' ? <ActionProgress /> : <Image className="github-mark" unoptimized src={`${process.env.NEXT_PUBLIC_PORTAL_ASSETS}/github-mark.svg`} alt="" width={18} height={18} />} {t('github')}
                 </Button>
                 <Button asChild variant="link"><Link href={'/register/?returnTo=' + encodeURIComponent(destination)}>{register('title')}</Link></Button>
               </>

@@ -540,7 +540,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
                 </div>
                 <div id="mail-footer">
                     <span>{{options.Footer}}</span>
-                    <span>&copy; 2026 <a href="https://github.com/SnapHutaoExtended">SnapHutaoExtended</a> | <a href="https://hutao.dakang233.com/docs/">Snap.Hutao.Extended</a> Dev Team. All rights reserved.</span>
+                    <span>&copy; 2026 <a href="https://github.com/SnapHutaoExtended">SnapHutaoExtended</a> | <a href="https://docs.hutao.dakang233.com/">Snap.Hutao.Extended</a> Dev Team. All rights reserved.</span>
                 </div>
             </div>
             </body>

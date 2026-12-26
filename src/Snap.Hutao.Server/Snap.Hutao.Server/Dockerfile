@@ -6,6 +6,8 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
 RUN npm run translations && npm run build
+RUN mkdir -p /portal && find out -type f \( -name '*.html' -o -name '*.txt' \) \
+    -exec cp --parents -t /portal/ {} +
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1 AS base
 WORKDIR /app
@@ -25,8 +27,19 @@ RUN dotnet build "Snap.Hutao.Server.csproj" -c Release -o /app/build
 FROM build AS publish
 RUN dotnet publish "Snap.Hutao.Server.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
+RUN mkdir /app/runtime && find /app/publish -mindepth 1 -maxdepth 1 \
+    ! -name wwwroot ! -name '*.staticwebassets.endpoints.json' -exec cp -a -t /app/runtime/ {} +
+
+# Export the assets of the exact same Next.js build before activating the app image.
+FROM scratch AS public-assets
+COPY --from=frontend /web/out/_next/static/ /_next/static/
+COPY --from=frontend /web/out/github-mark.svg /github-mark.svg
+COPY Snap.Hutao.Server/wwwroot/extended-logo.png Snap.Hutao.Server/wwwroot/favicon.ico /
+COPY Snap.Hutao.Server/wwwroot/css/style.css /css/style.css
+COPY Snap.Hutao.Server/wwwroot/img/GachaLog.png Snap.Hutao.Server/wwwroot/img/SpiralAbyss.png /img/
+
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
-COPY --from=frontend /web/out/ ./wwwroot/
+COPY --from=publish /app/runtime .
+COPY --from=frontend /portal/out/ ./wwwroot/
 ENTRYPOINT ["dotnet", "Snap.Hutao.Server.dll"]

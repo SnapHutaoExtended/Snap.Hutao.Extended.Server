@@ -352,7 +352,7 @@ public static class Program
         {
             option.RoutePrefix = "doc";
             option.DocumentTitle = "Snap.Hutao.Extended API Documentation";
-            option.InjectStylesheet("/css/style.css");
+            option.InjectStylesheet("https://static-hutao.dakang233.com/css/style.css");
 
             option.SwaggerEndpoint("/swagger/SpiralAbyss/swagger.json", "深渊统计");
             option.SwaggerEndpoint("/swagger/RoleCombat/swagger.json", "剧演统计");

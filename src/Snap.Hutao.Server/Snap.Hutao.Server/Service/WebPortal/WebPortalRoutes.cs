@@ -1,7 +1,6 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Microsoft.AspNetCore.Hosting;
 using Snap.Hutao.Server.Service.DesktopAuth;
 
 namespace Snap.Hutao.Server.Service.WebPortal;
@@ -59,19 +58,16 @@ public static class WebPortalRoutes
                 return;
             }
 
-            // The desktop update window requests this path directly on the service origin.
-            if (context.Request.Path == "/statements/latest.html" && RouteDocumentation(context, "/statements/latest.html"))
+            // Existing desktop versions have the old documentation addresses compiled in.
+            if (context.Request.Path.StartsWithSegments("/docs", out PathString rest))
             {
+                RedirectDocumentation(context, rest);
                 return;
             }
 
-            if (context.Request.Path.StartsWithSegments("/docs", out PathString rest))
+            if (context.Request.Path == "/statements/latest.html")
             {
-                if (!RouteDocumentation(context, rest))
-                {
-                    await next(context).ConfigureAwait(false);
-                }
-
+                RedirectDocumentation(context, context.Request.Path);
                 return;
             }
 
@@ -95,53 +91,20 @@ public static class WebPortalRoutes
         });
     }
 
-    private static bool RouteDocumentation(HttpContext context, PathString rest)
+    private static void RedirectDocumentation(HttpContext context, PathString rest)
     {
-        // Keep entry points in the desktop application independent of the browser's locale.
-        string path = rest.Value ?? string.Empty;
-        string section = path.Split('/', 3).ElementAtOrDefault(1) ?? string.Empty;
+        const string docs = "https://docs.hutao.dakang233.com";
+        string section = rest.Value?.Split('/', 3).ElementAtOrDefault(1) ?? string.Empty;
         if (section is "statements" or "advanced" or "features" or "development" or "blog"
             or "support-us" or "support-us.html" or "download" or "download.html" or "quick-start"
-            or "side-load" or "star-request" or "project" or "i18n" or "community" or "menu")
+            or "project" or "i18n" or "community" or "menu")
         {
-            string locale = GetDocumentationLanguage(context.Request);
             context.Response.Headers.Vary = "Accept-Language";
-            context.Response.Headers.CacheControl = "no-store";
-            PathString localized = new PathString("/docs/" + locale).Add(rest);
-            context.Response.Redirect(localized.ToUriComponent() + context.Request.QueryString.ToUriComponent());
-            return true;
+            rest = new PathString("/" + GetDocumentationLanguage(context.Request)).Add(rest);
         }
 
-        // VitePress generates .html files but links to extensionless pages. Leave
-        // directories, assets and /doc (Swagger) to the existing middleware.
-        if (section is "zh" or "en" or "tw" or "id" or "ru" or "jp"
-            && !path.EndsWith('/') && !path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-        {
-            string html = context.Request.Path.Value + ".html";
-            IWebHostEnvironment environment = context.RequestServices.GetRequiredService<IWebHostEnvironment>();
-            if (environment.WebRootFileProvider.GetFileInfo(html).Exists)
-            {
-                context.Request.Path = html;
-            }
-            else
-            {
-                // These historical pages were never translated into every language.
-                string? fallback = path[(section.Length + 1)..] switch
-                {
-                    "/side-load" => $"/docs/{section}/quick-start",
-                    "/star-request" => $"/docs/{section}/project",
-                    "/statements/update-log-pre-1.15.0-archive" => "/docs/en/statements/update-log-pre-1.15.0-archive.html",
-                    _ => null,
-                };
-                if (fallback is not null)
-                {
-                    context.Response.Redirect(fallback);
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Redirect(docs + (rest.HasValue ? rest.ToUriComponent() : "/") + context.Request.QueryString.ToUriComponent());
     }
 
     private static string GetDocumentationLanguage(HttpRequest request)

@@ -50,6 +50,7 @@ public sealed class SpiralAbyssStatisticsService
 
     public void SaveStatistics<T>(int scheduleId, string name, T data)
     {
+        string serialized = JsonSerializer.Serialize(data);
         LegacyStatistics? statistics = appDbContext.Statistics
             .Where(s => s.ScheduleId == scheduleId)
             .SingleOrDefault(s => s.Name == name);
@@ -60,9 +61,8 @@ public sealed class SpiralAbyssStatisticsService
             appDbContext.Statistics.Add(statistics);
         }
 
-        memoryCache.Set($"{name}:{scheduleId}", data, TimeSpan.FromDays(1));
-        statistics.Data = JsonSerializer.Serialize(data);
-
+        statistics.Data = serialized;
         appDbContext.SaveChanges();
+        memoryCache.Set($"{name}:{scheduleId}", data, TimeSpan.FromDays(1));
     }
 }

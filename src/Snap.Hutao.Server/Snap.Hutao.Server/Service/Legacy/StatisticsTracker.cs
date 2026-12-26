@@ -261,7 +261,7 @@ public class StatisticsTracker
                 SpiralAbyssFullStar = level12TotalRecordCounter,
                 Timestamp = DateTimeOffset.Now.ToUnixTimeMilliseconds(),
                 TimeTotal = totalTime,
-                TimeAverage = totalTime / totalRecordCounter,
+                TimeAverage = totalRecordCounter == 0 ? 0D : totalTime / totalRecordCounter,
             };
 
             spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.Overview, overview);

@@ -75,7 +75,7 @@ public sealed class WebPortalHttpTests
             update.Headers.AcceptLanguage.ParseAdd(language);
             using HttpResponseMessage redirect = await client.SendAsync(update);
             Assert.Equal(HttpStatusCode.Redirect, redirect.StatusCode);
-            Assert.Equal($"/docs/{locale}/statements/latest.html?ref=desktop", redirect.Headers.Location?.OriginalString);
+            Assert.Equal($"https://docs.hutao.dakang233.com/{locale}/statements/latest.html?ref=desktop", redirect.Headers.Location?.OriginalString);
             Assert.True(redirect.Headers.CacheControl?.NoStore);
             Assert.Contains("Accept-Language", redirect.Headers.Vary);
 
@@ -85,17 +85,20 @@ public sealed class WebPortalHttpTests
                 request.Headers.AcceptLanguage.ParseAdd(language);
                 using HttpResponseMessage response = await client.SendAsync(request);
                 Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-                Assert.Equal($"/docs/{locale}/{link}?ref=app", response.Headers.Location?.OriginalString);
+                Assert.Equal($"https://docs.hutao.dakang233.com/{locale}/{link}?ref=app", response.Headers.Location?.OriginalString);
                 Assert.True(response.Headers.CacheControl?.NoStore);
                 Assert.Contains("Accept-Language", response.Headers.Vary);
             }
         }
 
-        foreach (string url in new[] { "/doc/index.html", "/docs/zh/statements/tos.html", "/docs/LICENSE.txt", "/docs/assets/main.js" })
+        foreach (string url in new[] { "/docs/", "/docs/zh/statements/tos.html", "/docs/LICENSE.txt", "/docs/assets/main.js" })
         {
             using HttpResponseMessage response = await client.GetAsync(url);
-            Assert.Null(response.Headers.Location);
+            Assert.Equal("https://docs.hutao.dakang233.com" + url["/docs".Length..], response.Headers.Location?.OriginalString);
         }
+
+        using HttpResponseMessage swagger = await client.GetAsync("/doc/index.html");
+        Assert.Null(swagger.Headers.Location);
     }
 
     [Fact]

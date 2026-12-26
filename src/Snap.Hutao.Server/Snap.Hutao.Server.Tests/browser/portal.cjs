@@ -28,7 +28,7 @@ const desktopPage = '/desktop-authorize/?request=' + desktopRequest;
 const desktopApprovalPage = '/desktop-authorize/?request=' + desktopApprovalRequest;
 const desktopConsent = '/api/web/desktop-authorization/';
 const desktopClientId = '716acc5a-b183-4dcb-a48e-105322193ce7';
-const metadataHost = '**/_assets/metadata/Genshin';
+const metadataHost = 'https://static-hutao.dakang233.com/static/metadata/Genshin';
 const untrustedBanner = 'https://untrusted-wish-assets.example/banner.png';
 const wishRecord = (id, item, type, time) => ({
   Id: String(9007199254740993n + BigInt(id)), ItemId: item, GachaType: type, QueryType: type === 400 ? 301 : type, Time: time,
@@ -78,7 +78,7 @@ async function readBody(request) {
 async function mockWishMetadata(page) {
   const fixture = { reads: [], version: 'alpha', eventVersion: 'initial', offline: false, untrustedRequests: 0 };
   await page.route(metadataHost + '/**', async (route) => {
-    const [lang, ...parts] = new URL(route.request().url()).pathname.slice('/_assets/metadata/Genshin/'.length).split('/');
+    const [lang, ...parts] = new URL(route.request().url()).pathname.slice('/static/metadata/Genshin/'.length).split('/');
     const file = parts.join('/');
     fixture.reads.push(lang + '/' + file);
     assert.equal((await route.request().allHeaders()).cookie, undefined);
@@ -108,7 +108,7 @@ async function mockWishMetadata(page) {
   });
   await page.route('https://sdk.hoyoverse.com/banner.png', (route) => route.fulfill({ status: 404 }));
   await page.route(untrustedBanner, (route) => { fixture.untrustedRequests++; return route.abort(); });
-  await page.route('**/_assets/static/**', (route) => route.fulfill({ status: 404 }));
+  await page.route('https://static-hutao.dakang233.com/static/raw/**', (route) => route.fulfill({ status: 404 }));
   return fixture;
 }
 
@@ -132,7 +132,7 @@ async function checkWishSequence(browser, local, errors) {
   }
 
   const page = await openArchive({ locale: 'en-US', viewport: { width: 1440, height: 930 }, reducedMotion: 'reduce' });
-  const weaponIcon = /\/_assets\/static\/EquipIcon\/UI_EquipIcon_Sword_(Zephyrus|Fossil)\.png$/;
+  const weaponIcon = /\/static\/raw\/EquipIcon\/UI_EquipIcon_Sword_(Zephyrus|Fossil)\.png$/;
   await page.route(weaponIcon, (route) => route.fulfill({
     contentType: 'image/png',
     body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aE1sAAAAASUVORK5CYII=', 'base64'),
@@ -1613,7 +1613,7 @@ async function main() {
     await page.unroute(metadataHost + '/**');
     await page.unroute('https://sdk.hoyoverse.com/banner.png');
     await page.unroute(untrustedBanner);
-    await page.unroute('**/_assets/static/**');
+    await page.unroute('https://static-hutao.dakang233.com/static/raw/**');
 
     await page.getByRole('link', { name: 'Profile', exact: true }).click();
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor();

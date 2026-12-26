@@ -21,7 +21,9 @@ data paths.
 
 ## 胡桃云网站部署
 
-- 在 `src/Snap.Hutao.Server` 执行 `docker compose up -d --build`。Docker 编译 Next.js 静态产物，现有 ASP.NET 容器同源提供网站、API 和 Swagger。
+- Extended 将门户的 HTML、路由数据和业务 API 保留在 ASP.NET，入口为 [胡桃云](https://hutao.dakang233.com/)。图片、样式、脚本和祈愿元数据由 [R2](https://static-hutao.dakang233.com/static/size.json) 提供。[文档](https://docs.hutao.dakang233.com/) 由 GitHub Pages 发布。
+- 在 `src/Snap.Hutao.Server` 执行 `docker build -f Snap.Hutao.Server/Dockerfile --target public-assets --output type=local,dest=../portal-assets .`。将结果按相对路径上传到 R2。随后用同一份构建缓存生成 `final` 镜像。切换前要核对入口 HTML 引用的每一个脚本和样式都已上传。保留上一版的带哈希文件，支持已打开的页面。
+- 在开发机使用 `npm run dev`。在浏览器离线测试前，用 `PORTAL_LOCAL_FIXTURES=1` 构建本地测试版本。部署前清除此变量，重新构建。生产使用 [Extended 的部署配置](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Deployment/tree/main/deploy)，`App__MetadataSnapshotDirectory` 指向只读的内部数据快照，供统计和数据刷新服务使用。
 - Compose 通过 `.env` 注入运行时配置，Data Protection 密钥保存在 `hutao-web-keys` 卷。Docker 构建会排除本地 `appsettings*.json` 和 `.env*`。自管部署可通过 `App__WebPortal__DataProtectionKeyPath` 指定持久化密钥目录。多个实例共享密钥与 Redis。
 - 从 [`.env.example`](src/Snap.Hutao.Server/.env.example) 创建部署目录中的 `.env`，仅授权部署账户读取。ASP.NET Core 通过默认配置提供程序读取容器环境变量。JSON 配置层级用双下划线连接，例如 `ConnectionStrings__PrimaryMysql8`，数组从 `0` 开始编号，例如 `App__ClientUserAgentAdmin__TrustedProxies__0`。升级使用本地 `appsettings.json` 的旧部署前，请迁移所需配置并保留现有环境变量的覆盖值。
 - 修改 `.env` 后，执行 `docker compose config --quiet` 验证语法，再执行 `docker compose up -d --no-deps --no-build --force-recreate homa-server` 使配置生效。含有美元符号、反斜杠或换行的值请按 Compose 的 `env_file` 语法引用，并检查实际解析结果，避免把配置值写入日志。
