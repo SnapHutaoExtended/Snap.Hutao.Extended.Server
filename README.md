@@ -1,6 +1,6 @@
 # Snap.Hutao.Extended.Server
 
-Snap.Hutao.Extended Cloud and Passport at https://hutao.dakang233.com. This project
+Cloud and Passport for Snap Hutao Unofficial Extended (HutaoUE) at https://hutao.dakang233.com. This project
 uses Snap.Hutao.Server revision d23117b6efbd1073a488f06144270134259c2a76 as
 its source baseline. Upstream attribution and license are preserved.
 

@@ -5,8 +5,8 @@ import { ToastProvider } from '@/components/toast-provider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Snap.Hutao.Extended', template: '%s · Snap.Hutao.Extended' },
-  description: '使用胡桃通行证管理云端祈愿记录、兑换码和开发者许可。',
+  title: { default: '胡桃延续版', template: '%s · 胡桃延续版' },
+  description: '使用胡桃延续版通行证管理云端祈愿记录、兑换码和开发者许可。',
   icons: { icon: `${process.env.NEXT_PUBLIC_PORTAL_ASSETS}/favicon.ico` },
 };
 

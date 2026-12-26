@@ -30,12 +30,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 通行证安全"
-                : "Snap.Hutao.Extended Passport Security",
+                ? "胡桃延续版通行证安全"
+                : "Snap Hutao Extended Passport Security",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "感谢您注册 Snap.Hutao.Extended 通行证"
-                : "Thank you for registering Snap.Hutao.Extended Passport",
+                ? "感谢您注册 胡桃延续版通行证"
+                : "Thank you for registering Snap Hutao Extended Passport",
             RawContent = language == "CHS"
                 ? $"""
                 <p>以下是您注册通行证所需的验证码：</p>
@@ -61,11 +61,11 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
     {
         return SendMailAsync(new()
         {
-            Subject = "Snap.Hutao.Extended 云端祈愿记录导出验证",
+            Subject = "胡桃延续版云端祈愿记录导出验证",
             Address = emailAddress,
-            Title = "验证邮箱以导出 Snap.Hutao.Extended 云端祈愿记录",
+            Title = "验证邮箱以导出 胡桃延续版云端祈愿记录",
             RawContent = $"""
-                <p>您正在申请导出此 Snap.Hutao.Extended 通行证的云端原神祈愿记录，验证码为：</p>
+                <p>您正在申请导出此 胡桃延续版通行证的云端原神祈愿记录，验证码为：</p>
                 <span class="mail-code">{code}</span>
                 <p>验证码将在 10 分钟后过期，仅用于此次网页导出。请勿将验证码分享给他人。</p>
                 <p>如果不是您本人操作，请忽略此邮件。</p>
@@ -78,18 +78,18 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
     {
         string title = (purpose, chinese) switch
         {
-            (WebAccountCodePurpose.VerifyEmail, true) => "验证 Snap.Hutao.Extended 通行证邮箱",
-            (WebAccountCodePurpose.VerifyEmail, false) => "Verify your Snap.Hutao.Extended Passport email",
-            (WebAccountCodePurpose.ChangeEmailCurrent, true) => "更换 Snap.Hutao.Extended 通行证邮箱 · 验证原邮箱",
-            (WebAccountCodePurpose.ChangeEmailCurrent, false) => "Change your Snap.Hutao.Extended Passport email · Verify your current address",
-            (WebAccountCodePurpose.ChangeEmailNew, true) => "更换 Snap.Hutao.Extended 通行证邮箱 · 验证新邮箱",
-            (WebAccountCodePurpose.ChangeEmailNew, false) => "Change your Snap.Hutao.Extended Passport email · Verify your new address",
-            (WebAccountCodePurpose.SetPassword, true) => "设置 Snap.Hutao.Extended 通行证密码",
-            (WebAccountCodePurpose.SetPassword, false) => "Set your Snap.Hutao.Extended Passport password",
-            (WebAccountCodePurpose.Register, true) => "注册 Snap.Hutao.Extended 通行证",
-            (WebAccountCodePurpose.Register, false) => "Create your Snap.Hutao.Extended Passport",
-            (_, true) => "找回 Snap.Hutao.Extended 通行证密码",
-            _ => "Reset your Snap.Hutao.Extended Passport password",
+            (WebAccountCodePurpose.VerifyEmail, true) => "验证 胡桃延续版通行证邮箱",
+            (WebAccountCodePurpose.VerifyEmail, false) => "Verify your Snap Hutao Extended Passport email",
+            (WebAccountCodePurpose.ChangeEmailCurrent, true) => "更换 胡桃延续版通行证邮箱 · 验证原邮箱",
+            (WebAccountCodePurpose.ChangeEmailCurrent, false) => "Change your Snap Hutao Extended Passport email · Verify your current address",
+            (WebAccountCodePurpose.ChangeEmailNew, true) => "更换 胡桃延续版通行证邮箱 · 验证新邮箱",
+            (WebAccountCodePurpose.ChangeEmailNew, false) => "Change your Snap Hutao Extended Passport email · Verify your new address",
+            (WebAccountCodePurpose.SetPassword, true) => "设置 胡桃延续版通行证密码",
+            (WebAccountCodePurpose.SetPassword, false) => "Set your Snap Hutao Extended Passport password",
+            (WebAccountCodePurpose.Register, true) => "注册 胡桃延续版通行证",
+            (WebAccountCodePurpose.Register, false) => "Create your Snap Hutao Extended Passport",
+            (_, true) => "找回 胡桃延续版通行证密码",
+            _ => "Reset your Snap Hutao Extended Passport password",
         };
         return SendMimeMailAsync(new()
         {
@@ -114,12 +114,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 通行证安全"
-                : "Snap.Hutao.Extended Passport Security",
+                ? "胡桃延续版通行证安全"
+                : "Snap Hutao Extended Passport Security",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "您正在修改 Snap.Hutao.Extended 通行证密码"
-                : "You are changing your Snap.Hutao.Extended passport password",
+                ? "您正在修改 胡桃延续版通行证密码"
+                : "You are changing your Snap Hutao Extended passport password",
             RawContent = language == "CHS"
                 ? $"""
                 <p>以下是您修改密码所需的验证码：</p>
@@ -146,12 +146,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 通行证安全"
-                : "Snap.Hutao.Extended Passport Security",
+                ? "胡桃延续版通行证安全"
+                : "Snap Hutao Extended Passport Security",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "您正在修改 Snap.Hutao.Extended 通行证邮箱"
-                : "You are changing your Snap.Hutao.Extended passport email",
+                ? "您正在修改 胡桃延续版通行证邮箱"
+                : "You are changing your Snap Hutao Extended passport email",
             RawContent = language == "CHS"
                 ? $"""
                 <p>以下是您修改邮箱所需的验证码：</p>
@@ -178,12 +178,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 通行证安全"
-                : "Snap.Hutao.Extended Passport Security",
+                ? "胡桃延续版通行证安全"
+                : "Snap Hutao Extended Passport Security",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "您正在注销 Snap.Hutao.Extended 通行证"
-                : "You are deleting your Snap.Hutao.Extended Passport",
+                ? "您正在注销 胡桃延续版通行证"
+                : "You are deleting your Snap Hutao Extended Passport",
             RawContent = language == "CHS"
                 ? $"""
                 <p><b style="font-size: 20px;">请注意：注销通行证的操作是不可逆的</b></p>
@@ -214,11 +214,11 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         {
             Subject = language == "CHS"
                 ? "胡桃云服务"
-                : "Snap.Hutao.Extended Cloud Service",
+                : "Snap Hutao Extended Cloud Service",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "感谢您赞助 Snap.Hutao.Extended 祈愿记录上传服务"
-                : "Thank you for sponsoring Snap.Hutao.Extended Wish Record Backup Service",
+                ? "感谢您赞助 胡桃延续版 祈愿记录上传服务"
+                : "Thank you for sponsoring Snap Hutao Extended Wish Record Backup Service",
             RawContent = language == "CHS"
                 ? $"""
                 <p>服务有效期至</p>
@@ -245,21 +245,21 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         {
             Subject = language == "CHS"
                 ? "胡桃云服务"
-                : "Snap.Hutao.Extended Cloud Service",
+                : "Snap Hutao Extended Cloud Service",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "感谢您赞助 Snap.Hutao.Extended 祈愿记录上传服务"
-                : "Thank you for sponsoring Snap.Hutao.Extended Wish Record Backup Service",
+                ? "感谢您赞助 胡桃延续版 祈愿记录上传服务"
+                : "Thank you for sponsoring Snap Hutao Extended Wish Record Backup Service",
             RawContent = language == "CHS"
                 ? $"""
                 <p>由于您尚未注册胡桃通行证，现向您发放胡桃云兑换码，有效期为 3 天</p>
-                <p>您可以在 Snap.Hutao.Extended 内 Snap.Hutao.Extended 通行证页面注册后进行兑换</p>
+                <p>您可以在 胡桃延续版 内 胡桃延续版通行证页面注册后进行兑换</p>
                 <span class="mail-date">{redeemCode}</span>
                 <p>请妥善保存此邮件，订单编号：<span class="mail-hint">{tradeNumber}</span></p>
                 """
                 : $"""
-                <p>Since you have not registered for Snap.Hutao.Extended Passport, we are issuing you a redeem code, valid for 3 days</p>
-                <p>You can redeem it after registering on the Snap.Hutao.Extended Passport page in Snap.Hutao.Extended</p>
+                <p>Since you have not registered for Snap Hutao Extended Passport, we are issuing you a redeem code, valid for 3 days</p>
+                <p>You can redeem it after registering on the Snap Hutao Extended Passport page in Snap Hutao Extended</p>
                 <span class="mail-date">{redeemCode}</span>
                 <p>Please keep this email safe, order number: <span class="mail-hint">{tradeNumber}</span></p>
                 """,
@@ -278,11 +278,11 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         {
             Subject = language == "CHS"
                 ? "胡桃云服务"
-                : "Snap.Hutao.Extended Cloud Service",
+                : "Snap Hutao Extended Cloud Service",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "感谢您赞助 Snap.Hutao.Extended 胡桃云 CDN 更新加速服务"
-                : "Thank you for sponsoring Snap.Hutao.Extended Cloud CDN Update Acceleration Service",
+                ? "感谢您赞助 胡桃延续版 胡桃云 CDN 更新加速服务"
+                : "Thank you for sponsoring Snap Hutao Extended Cloud CDN Update Acceleration Service",
             RawContent = language == "CHS"
                 ? $"""
                 <p>服务有效期至</p>
@@ -309,21 +309,21 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         {
             Subject = language == "CHS"
                 ? "胡桃云服务"
-                : "Snap.Hutao.Extended Cloud Service",
+                : "Snap Hutao Extended Cloud Service",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "感谢您赞助 Snap.Hutao.Extended 胡桃云 CDN 更新加速服务"
-                : "Thank you for sponsoring Snap.Hutao.Extended Cloud CDN Update Acceleration Service",
+                ? "感谢您赞助 胡桃延续版 胡桃云 CDN 更新加速服务"
+                : "Thank you for sponsoring Snap Hutao Extended Cloud CDN Update Acceleration Service",
             RawContent = language == "CHS"
                 ? $"""
                 <p>由于您尚未注册胡桃通行证，现向您发放胡桃云兑换码，有效期为 3 天</p>
-                <p>您可以在 Snap.Hutao.Extended 内 Snap.Hutao.Extended 通行证页面注册后进行兑换</p>
+                <p>您可以在 胡桃延续版 内 胡桃延续版通行证页面注册后进行兑换</p>
                 <span class="mail-date">{redeemCode}</span>
                 <p>请妥善保存此邮件，订单编号：<span class="mail-hint">{tradeNumber}</span></p>
                 """
                 : $"""
-                <p>Since you have not registered for Snap.Hutao.Extended Passport, we are issuing you a redeem code, valid for 3 days</p>
-                <p>You can redeem it after registering on the Snap.Hutao.Extended Passport page in Snap.Hutao.Extended</p>
+                <p>Since you have not registered for Snap Hutao Extended Passport, we are issuing you a redeem code, valid for 3 days</p>
+                <p>You can redeem it after registering on the Snap Hutao Extended Passport page in Snap Hutao Extended</p>
                 <span class="mail-date">{redeemCode}</span>
                 <p>Please keep this email safe, order number: <span class="mail-hint">{tradeNumber}</span></p>
                 """,
@@ -343,12 +343,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 开放平台开发者申请待审核"
-                : "Snap.Hutao.Extended developer license application awaiting review",
+                ? "胡桃延续版开放平台开发者申请待审核"
+                : "Snap Hutao Extended developer license application awaiting review",
             Address = smtpOptions.DiagnosticEmailAddress,
             Title = language == "CHS"
-                ? "Snap.Hutao.Extended 开放平台开发者申请"
-                : "Snap.Hutao.Extended Open Platform Developer Application",
+                ? "胡桃延续版开放平台开发者申请"
+                : "Snap Hutao Extended Open Platform Developer Application",
             RawContent = language == "CHS"
                 ? $"""
                 <p>申请通行证：<span class="mail-hint">{account}</span></p>
@@ -372,12 +372,12 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         MailOptions options = new()
         {
             Subject = language == "CHS"
-                ? "Snap.Hutao.Extended 开放平台"
-                : "Snap.Hutao.Extended Open Platform",
+                ? "胡桃延续版开放平台"
+                : "Snap Hutao Extended Open Platform",
             Address = emailAddress,
             Title = language == "CHS"
-                ? "Snap.Hutao.Extended 开放平台开发者申请"
-                : "Snap.Hutao.Extended Open Platform Developer Application",
+                ? "胡桃延续版开放平台开发者申请"
+                : "Snap Hutao Extended Open Platform Developer Application",
             RawContent = language == "CHS"
                 ? $"""<span class="mail-hint">{emailAddress}</span>，你的开发者许可申请已经通过"""
                 : $"""<span class="mail-hint">{emailAddress}</span>, your developer license application has been approved""",
@@ -394,7 +394,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         string link = HtmlEncoder.Default.Encode(confirmationUrl);
         return SendMailAsync(new()
         {
-            Subject = "Snap.Hutao.Extended 通行证邮箱验证 / Snap.Hutao.Extended Passport email verification",
+            Subject = "胡桃延续版通行证邮箱验证 / Snap Hutao Extended Passport email verification",
             Address = address,
             Title = "确认新的登录邮箱 / Confirm your new sign-in email",
             RawContent = $"""
@@ -403,7 +403,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
                 <p class="mail-code">{code}</p>
                 <p>有效期为 30 分钟。请勿转发或分享验证码。Expires in 30 minutes. Keep your code private.</p>
                 """,
-            Footer = "SnapHutaoExtended · Snap.Hutao.Extended",
+            Footer = "SnapHutaoExtended · Snap Hutao Extended",
         });
     }
 
@@ -411,11 +411,11 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
     {
         return SendMailAsync(new()
         {
-            Subject = "Snap.Hutao.Extended 通行证邮箱已变更 / Snap.Hutao.Extended Passport email changed",
+            Subject = "胡桃延续版通行证邮箱已变更 / Snap Hutao Extended Passport email changed",
             Address = address,
             Title = "此账号的登录邮箱已变更 / The sign-in email for this account changed",
             RawContent = "<p>如需协助，请联系胡桃通行证支持。Contact Hutao Passport support if you need help.</p>",
-            Footer = "SnapHutaoExtended · Snap.Hutao.Extended",
+            Footer = "SnapHutaoExtended · Snap Hutao Extended",
         });
     }
 
@@ -540,7 +540,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
                 </div>
                 <div id="mail-footer">
                     <span>{{options.Footer}}</span>
-                    <span>&copy; 2026 <a href="https://github.com/SnapHutaoExtended">SnapHutaoExtended</a> | <a href="https://docs.hutao.dakang233.com/">Snap.Hutao.Extended</a> Dev Team. All rights reserved.</span>
+                    <span>&copy; 2026 <a href="https://github.com/SnapHutaoExtended">SnapHutaoExtended</a> | <a href="https://docs.hutao.dakang233.com/">Snap Hutao Extended</a> Dev Team. All rights reserved.</span>
                 </div>
             </div>
             </body>
@@ -580,7 +580,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
             Subject = options.Subject,
             From =
             {
-                new MailboxAddress("Snap.Hutao.Extended", ResolveFromAddress()),
+                new MailboxAddress("Snap Hutao Extended", ResolveFromAddress()),
             },
             To =
             {
