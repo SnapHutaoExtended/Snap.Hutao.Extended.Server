@@ -25,6 +25,7 @@ using Snap.Hutao.Extended.Server.Service.GachaLog;
 using Snap.Hutao.Extended.Server.Service.GachaLog.Statistics;
 using Snap.Hutao.Extended.Server.Service.GachaLog.WebExport;
 using Snap.Hutao.Extended.Server.Service.Github;
+using Snap.Hutao.Extended.Server.Service.HardChallenge;
 using Snap.Hutao.Extended.Server.Service.Legacy;
 using Snap.Hutao.Extended.Server.Service.Legacy.PizzaHelper;
 using Snap.Hutao.Extended.Server.Service.Licensing;
@@ -153,6 +154,7 @@ public static class Program
             .AddSwaggerGen(options =>
             {
                 options.SwaggerDoc("SpiralAbyss", new() { Version = "1.0", Title = "深渊统计", Description = "深渊统计数据" });
+                options.SwaggerDoc("HardChallenge", new() { Version = "1.0", Title = "幽境危战统计" });
                 options.SwaggerDoc("RoleCombat", new() { Version = "1.0", Title = "剧演统计", Description = "幻想真境剧诗" });
                 options.SwaggerDoc("Passport", new() { Version = "1.0", Title = "胡桃通行证", Description = "胡桃通行证" });
                 options.SwaggerDoc("DesktopAuthorization", new() { Version = "1.0", Title = "第三方桌面授权", Description = "网页登录、令牌续期和已授权的祈愿接口" });
@@ -193,6 +195,7 @@ public static class Program
             .AddTransient<FufuUidBanRefreshJob>()
             .AddTransient<StatisticsService>()
             .AddTransient<RoleCombatRecordCleanJob>()
+            .AddScoped<HardChallengeService>()
             .AddTransient<RoleCombatService>()
             .AddTransient<RoleCombatStatisticsRefreshJob>()
             .AddTransient<SpiralAbyssRecordCleanJob>()
@@ -358,6 +361,7 @@ public static class Program
             option.InjectStylesheet("https://static-hutao.dakang233.com/css/style.css");
 
             option.SwaggerEndpoint("/swagger/SpiralAbyss/swagger.json", "深渊统计");
+            option.SwaggerEndpoint("/swagger/HardChallenge/swagger.json", "幽境危战统计");
             option.SwaggerEndpoint("/swagger/RoleCombat/swagger.json", "剧演统计");
             option.SwaggerEndpoint("/swagger/Passport/swagger.json", "胡桃通行证");
             option.SwaggerEndpoint("/swagger/DesktopAuthorization/swagger.json", "第三方桌面授权");

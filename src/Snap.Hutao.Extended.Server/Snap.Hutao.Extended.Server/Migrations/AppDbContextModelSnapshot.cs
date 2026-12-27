@@ -13,7 +13,7 @@ namespace Snap.Hutao.Extended.Server.Migrations
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261210000000_AddWebGithubSettings";
+        public override string LastMigrationId => "20261227204000_AddHardChallengeStatistics";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -443,6 +443,34 @@ namespace Snap.Hutao.Extended.Server.Migrations
                     b.HasIndex("Status", "PrimaryId");
 
                     b.ToTable("license_application_records");
+                });
+
+            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.HardChallenge.HardChallengeRecord", b =>
+                {
+                    b.Property<uint>("ScheduleId")
+                        .HasColumnType("int unsigned");
+
+                    b.Property<string>("PlayerKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<bool>("Multiplayer")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("AvatarIds")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("int");
+
+                    b.HasKey("ScheduleId", "PlayerKey", "Multiplayer");
+
+                    b.ToTable("hard_challenge_records");
                 });
 
             modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountEmailRecovery", b =>

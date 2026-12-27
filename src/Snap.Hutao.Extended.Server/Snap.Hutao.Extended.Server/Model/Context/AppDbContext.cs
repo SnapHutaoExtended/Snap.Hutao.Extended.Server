@@ -7,6 +7,7 @@ using Snap.Hutao.Extended.Server.Model.Entity;
 using Snap.Hutao.Extended.Server.Model.Entity.Achievement;
 using Snap.Hutao.Extended.Server.Model.Entity.Announcement;
 using Snap.Hutao.Extended.Server.Model.Entity.GachaLog;
+using Snap.Hutao.Extended.Server.Model.Entity.HardChallenge;
 using Snap.Hutao.Extended.Server.Model.Entity.Passport;
 using Snap.Hutao.Extended.Server.Model.Entity.Redeem;
 using Snap.Hutao.Extended.Server.Model.Entity.RoleCombat;
@@ -87,6 +88,8 @@ public sealed class AppDbContext : IdentityDbContext<HutaoUser, IdentityRole<int
 
     public DbSet<EntityAchievement> Achievements { get; set; } = default!;
     #endregion
+
+    public DbSet<HardChallengeRecord> HardChallengeRecords { get; set; } = default!;
 
     #region RoleCombat
     public DbSet<RoleCombatRecord> RoleCombatRecords { get; set; } = default!;
