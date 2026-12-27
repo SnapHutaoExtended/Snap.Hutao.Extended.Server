@@ -7,6 +7,13 @@ public static class RoleCombatScheduleId
 {
     private static readonly TimeSpan Utc8 = new(8, 0, 0);
 
+    public static DateTimeOffset StartOfPeriod(DateTimeOffset instant)
+    {
+        DateTimeOffset local = instant.ToOffset(Utc8);
+        DateTimeOffset start = new(local.Year, local.Month, 1, 4, 0, 0, Utc8);
+        return local < start ? start.AddMonths(-1) : start;
+    }
+
     public static int GetForNow()
     {
         return GetForDateTimeOffset(DateTimeOffset.UtcNow);

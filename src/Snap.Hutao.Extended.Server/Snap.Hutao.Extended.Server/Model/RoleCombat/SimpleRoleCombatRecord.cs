@@ -24,12 +24,12 @@ public sealed class SimpleRoleCombatRecord
             return false;
         }
 
-        if (Uid is null || Uid.Length < 9)
+        if (Uid is not { Length: 9 or 10 } || !Uid.All(char.IsAsciiDigit) || string.IsNullOrWhiteSpace(Identity) || Identity.Length > 64)
         {
             return false;
         }
 
-        if (BackupAvatars is not { Count: >= 8 })
+        if (BackupAvatars is not { Count: >= 8 and <= 100 } || BackupAvatars.Any(id => id is < 10000001 or > 19999999) || BackupAvatars.Distinct().Count() < 8)
         {
             return false;
         }

@@ -13,5 +13,5 @@ public sealed class RoleCombatStatisticsItem
 
     public long Timestamp { get; set; }
 
-    public List<ItemRate<uint, double>> BackupAvatarRates { get; set; } = default!;
+    public List<ItemRate<uint, double>> BackupAvatarRates { get; set; } = [];
 }

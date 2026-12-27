@@ -1,95 +1,114 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Extended.Server.Extension;
 using Snap.Hutao.Extended.Server.Model.Context;
 using Snap.Hutao.Extended.Server.Model.Entity.RoleCombat;
+using Snap.Hutao.Extended.Server.Model.Legacy;
 using Snap.Hutao.Extended.Server.Model.RoleCombat;
-using Snap.Hutao.Extended.Server.Service.Legacy.Primitive;
-using System.Runtime.InteropServices;
 
 namespace Snap.Hutao.Extended.Server.Service.RoleCombat;
 
-public sealed class RoleCombatService
+public sealed class RoleCombatService(AppDbContext database, IMemoryCache cache)
 {
     public const string Working = "RoleCombatService.Working";
 
-    private static readonly Func<AppDbContext, IEnumerable<RoleCombatRecord>> RecordsQuery = EF.CompileQuery((AppDbContext context) =>
-        context.RoleCombatRecords.AsNoTracking());
+    public static string CacheKey(int scheduleId) => $"RoleCombatStatistics:{scheduleId}";
 
-    private static readonly Func<AppDbContext, long, IEnumerable<RoleCombatAvatar>> AvatarsQuery = EF.CompileQuery((AppDbContext context, long recordId) =>
-        context.RoleCombatAvatars.AsNoTracking().Where(g => g.RecordId == recordId).AsQueryable());
-
-    private readonly AppDbContext appDbContext;
-    private readonly IMemoryCache memoryCache;
-
-    public RoleCombatService(IServiceProvider serviceProvider)
+    public async Task<RoleCombatStatisticsItem> ReadAsync(bool last, CancellationToken token)
     {
-        appDbContext = serviceProvider.GetRequiredService<AppDbContext>();
-        memoryCache = serviceProvider.GetRequiredService<IMemoryCache>();
+        DateTimeOffset start = RoleCombatScheduleId.StartOfPeriod(DateTimeOffset.UtcNow);
+        int scheduleId = RoleCombatScheduleId.GetForDateTimeOffset(start) - (last ? 1 : 0);
+        string key = CacheKey(scheduleId);
+        if (cache.TryGetValue(key, out RoleCombatStatisticsItem? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        if (last)
+        {
+            string? snapshot = await database.RoleCombatStatistics.AsNoTracking()
+                .Where(s => s.ScheduleId == scheduleId)
+                .OrderByDescending(s => s.PrimaryId)
+                .Select(s => s.Data)
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            if (snapshot is not null && JsonSerializer.Deserialize<RoleCombatStatisticsItem>(snapshot) is { } previous)
+            {
+                cache.Set(key, previous, TimeSpan.FromHours(1));
+                return previous;
+            }
+
+            start = start.AddMonths(-1);
+        }
+
+        RoleCombatStatisticsItem result = await AggregateAsync(start, token).ConfigureAwait(false);
+        cache.Set(key, result, TimeSpan.FromMinutes(1));
+        return result;
     }
 
     public async Task RunAsync()
     {
-        if (memoryCache.TryGetValue(Working, out _))
+        if (cache.TryGetValue(Working, out _))
         {
             return;
         }
 
         try
         {
-            memoryCache.Set(Working, true);
-            Map<uint, int> resultMap = [];
-
-            int total = await Task.Run(() => RunCore(resultMap)).ConfigureAwait(false);
-            RoleCombatStatisticsItem item = new()
-            {
-                ScheduleId = RoleCombatScheduleId.GetForNow(),
-                RecordTotal = total,
-                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                BackupAvatarRates = resultMap.Select(kvp => new Model.Legacy.ItemRate<uint, double>(kvp.Key, kvp.Value / (double)total)).ToList(),
-            };
-
-            int scheduleId = RoleCombatScheduleId.GetForNow();
-            RoleCombatStatistics? statistics = appDbContext.RoleCombatStatistics.SingleOrDefault(s => s.ScheduleId == scheduleId);
-
-            if (statistics == null)
-            {
-                statistics = new()
-                {
-                    ScheduleId = scheduleId,
-                };
-                appDbContext.RoleCombatStatistics.Add(statistics);
-            }
-
-            memoryCache.Set($"RoleCombatStatistics:{scheduleId}", item);
-            statistics.Data = JsonSerializer.Serialize(item);
-
-            await appDbContext.SaveChangesAsync().ConfigureAwait(false);
-
-            // await discordService.ReportRoleCombatStatisticsAsync(item).ConfigureAwait(false);
+            cache.Set(Working, true);
+            DateTimeOffset start = RoleCombatScheduleId.StartOfPeriod(DateTimeOffset.UtcNow);
+            await SavePeriodAsync(start, CancellationToken.None).ConfigureAwait(false);
         }
         finally
         {
-            memoryCache.Remove(Working);
+            cache.Remove(Working);
         }
     }
 
-    private int RunCore(Map<uint, int> resultMap)
+    public async Task SavePeriodAsync(DateTimeOffset start, CancellationToken token)
     {
-        int count = 0;
-        List<RoleCombatRecord> reocrds = RecordsQuery(appDbContext).ToList();
-        foreach (ref readonly RoleCombatRecord record in CollectionsMarshal.AsSpan(reocrds))
+        RoleCombatStatisticsItem item = await AggregateAsync(start, token).ConfigureAwait(false);
+        RoleCombatStatistics? statistics = await database.RoleCombatStatistics
+            .Where(s => s.ScheduleId == item.ScheduleId).OrderByDescending(s => s.PrimaryId)
+            .FirstOrDefaultAsync(token).ConfigureAwait(false);
+        if (statistics is null)
         {
-            count++;
-            List<RoleCombatAvatar> avatars = AvatarsQuery(appDbContext, record.PrimaryId).ToList();
-
-            foreach (ref readonly RoleCombatAvatar avatar in CollectionsMarshal.AsSpan(avatars))
-            {
-                resultMap.IncreaseOne(avatar.AvatarId);
-            }
+            statistics = new() { ScheduleId = item.ScheduleId };
+            database.RoleCombatStatistics.Add(statistics);
+        }
+        else if (item.RecordTotal == 0 && JsonSerializer.Deserialize<RoleCombatStatisticsItem>(statistics.Data) is { RecordTotal: > 0 })
+        {
+            return;
         }
 
-        return count;
+        statistics.Data = JsonSerializer.Serialize(item);
+        await database.SaveChangesAsync(token).ConfigureAwait(false);
+        cache.Set(CacheKey(item.ScheduleId), item, TimeSpan.FromMinutes(1));
+    }
+
+    private async Task<RoleCombatStatisticsItem> AggregateAsync(DateTimeOffset start, CancellationToken token)
+    {
+        long lower = start.ToUnixTimeSeconds();
+        long upper = start.AddMonths(1).ToUnixTimeSeconds();
+        var records = database.RoleCombatRecords.AsNoTracking().Where(r => r.UploadTime >= lower && r.UploadTime < upper);
+        int total = await records.Select(r => r.Uid).Distinct().CountAsync(token).ConfigureAwait(false);
+        RoleCombatStatisticsItem result = new()
+        {
+            ScheduleId = RoleCombatScheduleId.GetForDateTimeOffset(start),
+            RecordTotal = total,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+        };
+
+        if (total > 0)
+        {
+            var counts = await records.SelectMany(r => r.Avatars, (record, avatar) => new { record.Uid, avatar.AvatarId })
+                .Distinct()
+                .GroupBy(row => row.AvatarId)
+                .Select(group => new { AvatarId = group.Key, Count = group.Count() })
+                .OrderByDescending(row => row.Count).ThenBy(row => row.AvatarId)
+                .ToListAsync(token).ConfigureAwait(false);
+            result.BackupAvatarRates = counts.Select(row => new ItemRate<uint, double>(row.AvatarId, row.Count / (double)total)).ToList();
+        }
+
+        return result;
     }
 }
