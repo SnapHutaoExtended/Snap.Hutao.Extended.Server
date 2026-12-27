@@ -49,7 +49,7 @@ using Xunit;
 
 namespace Snap.Hutao.Extended.Server.Tests;
 
-public sealed class WebPortalHttpTests
+public sealed partial class WebPortalHttpTests
 {
     private const string Auth = "/api/web/auth";
     private const string Export = "/api/web/account/gacha-export";
@@ -2181,7 +2181,7 @@ public sealed class WebPortalHttpTests
 
     private static async Task<WebApplication> CreateServerAsync(ExportTestEnvironment environment, GithubHandler? github = null,
         IAccountRecoveryMailer? recoveryMailer = null, (ProfileMailer Mailer, WebAccountRedisNamespace Redis)? profile = null,
-        string? desktopRedisPrefix = null, IInterceptor? interceptor = null)
+        string? desktopRedisPrefix = null, IInterceptor? interceptor = null, Action<IServiceCollection>? configure = null)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -2267,6 +2267,7 @@ public sealed class WebPortalHttpTests
                 options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
             });
 
+        configure?.Invoke(services);
         WebApplication app = builder.Build();
         app.UseWebPortalProtection();
         app.UseWebPortalRedirects();
