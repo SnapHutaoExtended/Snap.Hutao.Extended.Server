@@ -3,6 +3,7 @@
 
 using MimeKit;
 using Snap.Hutao.Extended.Server.Option;
+using System.Net;
 using System.Net.Http.Headers;
 
 namespace Snap.Hutao.Extended.Server.Service;
@@ -10,6 +11,15 @@ namespace Snap.Hutao.Extended.Server.Service;
 internal static class ResendMailTransport
 {
     internal const string HttpClientName = "ResendMail";
+
+    internal static SocketsHttpHandler CreateHandler(ResendOptions config)
+    {
+        return new()
+        {
+            AllowAutoRedirect = false,
+            Proxy = string.IsNullOrWhiteSpace(config.ProxyAddress) ? null : new WebProxy(config.ProxyAddress),
+        };
+    }
 
     internal static async Task<Guid> SendAsync(HttpClient client, ResendOptions config, string recipient, string subject, string html, string idempotencyKey, CancellationToken cancellationToken)
     {

@@ -20,6 +20,21 @@ public sealed class ResendMailTransportTests
     };
 
     [Fact]
+    public void UsesProxyOnlyWhenConfiguredAndDisablesRedirects()
+    {
+        using SocketsHttpHandler direct = ResendMailTransport.CreateHandler(new());
+        using SocketsHttpHandler proxied = ResendMailTransport.CreateHandler(new()
+        {
+            ProxyAddress = "http://proxy.example.org:18088",
+        });
+
+        Assert.Null(direct.Proxy);
+        Assert.False(direct.AllowAutoRedirect);
+        Assert.False(proxied.AllowAutoRedirect);
+        Assert.Equal(new Uri("http://proxy.example.org:18088"), proxied.Proxy!.GetProxy(new Uri("https://api.resend.com/emails")));
+    }
+
+    [Fact]
     public async Task SendsSingleAuthenticatedHtmlRequestAndReadsReceipt()
     {
         Guid expected = Guid.NewGuid();

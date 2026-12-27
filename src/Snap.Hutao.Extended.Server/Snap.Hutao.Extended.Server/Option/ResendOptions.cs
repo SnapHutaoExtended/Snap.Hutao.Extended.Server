@@ -9,6 +9,8 @@ public sealed class ResendOptions
 
     public string? ApiKey { get; set; }
 
+    public string? ProxyAddress { get; set; }
+
     public string EmailAddress { get; set; } = string.Empty;
 
     public string DisplayName { get; set; } = "Snap Hutao Extended";
