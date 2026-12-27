@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Microsoft.Extensions.Logging.Abstractions;
 using MimeKit;
 using Snap.Hutao.Extended.Server.Option;
 using Snap.Hutao.Extended.Server.Service;
@@ -64,6 +65,32 @@ public sealed class ResendMailTransportTests
     }
 
     [Fact]
+    public async Task DesktopVerificationAndExportMessagesReachConfiguredTransportExactlyOnce()
+    {
+        StubHandler handler = new(async (request, token) =>
+        {
+            using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+            Assert.Equal("recipient@example.com", Assert.Single(body.RootElement.GetProperty("to").EnumerateArray()).GetString());
+            Assert.Contains("FIXTURE1", body.RootElement.GetProperty("html").GetString());
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent($"{{\"id\":\"{Guid.NewGuid()}\"}}") };
+        });
+        MailService mail = new(
+            new AppOptions
+            {
+                Resend = new() { Enabled = true, ApiKey = Config.ApiKey, EmailAddress = Config.EmailAddress },
+            },
+            NullLogger<MailService>.Instance,
+            new StubFactory(handler));
+
+        await mail.SendRegistrationVerifyCodeAsync("recipient@example.com", "FIXTURE1");
+        await mail.SendResetPasswordVerifyCodeAsync("recipient@example.com", "FIXTURE1");
+        await mail.SendResetUsernameVerifyCodeAsync("recipient@example.com", "FIXTURE1");
+        await mail.SendCancelRegistrationVerifyCodeAsync("recipient@example.com", "FIXTURE1");
+        await mail.SendGachaExportVerifyCodeAsync("recipient@example.com", "FIXTURE1");
+        Assert.Equal(5, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task DoesNotRetryOrIncludeProviderBodyInRejection()
     {
         StubHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
@@ -79,6 +106,15 @@ public sealed class ResendMailTransportTests
         Assert.DoesNotContain("fixture-key", rejection.Message);
         Assert.DoesNotContain("recipient@example.com", rejection.Message);
         Assert.Equal(1, handler.RequestCount);
+    }
+
+    private sealed class StubFactory(HttpMessageHandler handler) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name)
+        {
+            Assert.Equal(ResendMailTransport.HttpClientName, name);
+            return new HttpClient(handler, disposeHandler: false);
+        }
     }
 
     private sealed class StubHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler

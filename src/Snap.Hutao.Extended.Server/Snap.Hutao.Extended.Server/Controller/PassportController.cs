@@ -1,7 +1,6 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using MailKit.Net.Smtp;
 using MimeKit;
 using Snap.Hutao.Extended.Server.Controller.Filter;
 using Snap.Hutao.Extended.Server.Model.Context;
@@ -58,9 +57,12 @@ public class PassportController : ControllerBase
         {
             return await PrivateRequestVerifyCodeAsync(request, normalizedUserName, userName, userExists, code).ConfigureAwait(false);
         }
-        catch (SmtpCommandException)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            return Model.Response.Response.Success("请求验证码失败", ServerKeys.ServerPassportVerifyRequestFailed);
+            await passportVerificationService.RevokeUndeliveredCodeAsync(normalizedUserName, key, code, exception).ConfigureAwait(false);
+            return exception is ParseException
+                ? Model.Response.Response.Fail(ReturnCode.InvalidUserName, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNameInvalid)
+                : Model.Response.Response.Fail(ReturnCode.InternalStateException, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestFailed);
         }
     }
 
@@ -206,70 +208,63 @@ public class PassportController : ControllerBase
 
     private async Task<IActionResult> PrivateRequestVerifyCodeAsync(PassportRequest request, string normalizedUserName, string userName, bool userExists, string code)
     {
-        try
+        // 重置密码
+        if (request.IsResetPassword)
         {
-            // 重置密码
-            if (request.IsResetPassword)
+            if (!userExists)
             {
-                if (!userExists)
-                {
-                    passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetPassword");
-                    return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNotExisted);
-                }
-
-                await mailService.SendResetPasswordVerifyCodeAsync(userName, code).ConfigureAwait(false);
-                return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
+                passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetPassword");
+                return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNotExisted);
             }
 
-            // 重置用户名
-            if (request.IsResetUserName)
-            {
-                if (!userExists)
-                {
-                    passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetUsername");
-                    return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNotExisted);
-                }
-
-                await mailService.SendResetUsernameVerifyCodeAsync(userName, code).ConfigureAwait(false);
-                return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
-            }
-
-            // 注销账号
-            if (request.IsCancelRegistration)
-            {
-                // 注销时特判，只能注销当前用户
-                HutaoUser? user = await this.GetUserAsync(appDbContext.Users).ConfigureAwait(false);
-                if (user is null || !string.Equals(normalizedUserName, user.NormalizedUserName, StringComparison.Ordinal))
-                {
-                    passportVerificationService.RemoveVerifyCode(normalizedUserName, "CancelRegistration");
-                    return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestNotCurrentUser);
-                }
-
-                await mailService.SendCancelRegistrationVerifyCodeAsync(userName, code).ConfigureAwait(false);
-                return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
-            }
-
-            // 注册账号，用户名已存在
-            if (userExists)
-            {
-                passportVerificationService.RemoveVerifyCode(normalizedUserName, "Registration");
-                passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetUsernameNew");
-                return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserAlreadyExisted);
-            }
-
-            if (request.IsResetUserNameNew)
-            {
-                await mailService.SendResetUsernameVerifyCodeAsync(userName, code).ConfigureAwait(false);
-                return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
-            }
-
-            // 默认注册
-            await mailService.SendRegistrationVerifyCodeAsync(userName, code).ConfigureAwait(false);
+            await mailService.SendResetPasswordVerifyCodeAsync(userName, code).ConfigureAwait(false);
             return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
         }
-        catch (ParseException)
+
+        // 重置用户名
+        if (request.IsResetUserName)
         {
-            return Model.Response.Response.Fail(ReturnCode.InvalidUserName, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNameInvalid);
+            if (!userExists)
+            {
+                passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetUsername");
+                return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserNotExisted);
+            }
+
+            await mailService.SendResetUsernameVerifyCodeAsync(userName, code).ConfigureAwait(false);
+            return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
         }
+
+        // 注销账号
+        if (request.IsCancelRegistration)
+        {
+            // 注销时特判，只能注销当前用户
+            HutaoUser? user = await this.GetUserAsync(appDbContext.Users).ConfigureAwait(false);
+            if (user is null || !string.Equals(normalizedUserName, user.NormalizedUserName, StringComparison.Ordinal))
+            {
+                passportVerificationService.RemoveVerifyCode(normalizedUserName, "CancelRegistration");
+                return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestNotCurrentUser);
+            }
+
+            await mailService.SendCancelRegistrationVerifyCodeAsync(userName, code).ConfigureAwait(false);
+            return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
+        }
+
+        // 注册账号，用户名已存在
+        if (userExists)
+        {
+            passportVerificationService.RemoveVerifyCode(normalizedUserName, "Registration");
+            passportVerificationService.RemoveVerifyCode(normalizedUserName, "ResetUsernameNew");
+            return Model.Response.Response.Fail(ReturnCode.VerifyCodeNotAllowed, "请求验证码失败", ServerKeys.ServerPassportVerifyRequestUserAlreadyExisted);
+        }
+
+        if (request.IsResetUserNameNew)
+        {
+            await mailService.SendResetUsernameVerifyCodeAsync(userName, code).ConfigureAwait(false);
+            return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
+        }
+
+        // 默认注册
+        await mailService.SendRegistrationVerifyCodeAsync(userName, code).ConfigureAwait(false);
+        return Model.Response.Response.Success("请求验证码成功", ServerKeys.ServerPassportVerifyRequestSuccess);
     }
 }

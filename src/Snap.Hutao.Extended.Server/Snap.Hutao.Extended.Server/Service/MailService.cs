@@ -213,7 +213,6 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 
     public Task SendPurchaseGachaLogStorageServiceAsync(string emailAddress, string expireAt, string tradeNumber, string language = "CHS")
     {
-        logger.LogInformation("Send GachaLog Mail to [{Email}] with [{Number}]", emailAddress, tradeNumber);
         MailOptions options = new()
         {
             Subject = language == "CHS"
@@ -244,7 +243,6 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 
     public Task SendPurchaseGachaLogStorageServiceNoSuchUserAsync(string emailAddress, string redeemCode, string tradeNumber, string language = "CHS")
     {
-        logger.LogInformation("Send GachaLog Mail to [{Email}] with [{Number}]", emailAddress, tradeNumber);
         MailOptions options = new()
         {
             Subject = language == "CHS"
@@ -277,7 +275,6 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 
     public Task SendPurchaseCdnServiceAsync(string emailAddress, string expireAt, string tradeNumber, string language = "CHS")
     {
-        logger.LogInformation("Send CDN Mail to [{Email}] with [{Number}]", emailAddress, tradeNumber);
         MailOptions options = new()
         {
             Subject = language == "CHS"
@@ -308,7 +305,6 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 
     public Task SendPurchaseCdnServiceNoSuchUserAsync(string emailAddress, string redeemCode, string tradeNumber, string language = "CHS")
     {
-        logger.LogInformation("Send CDN Mail to [{Email}] with [{Number}]", emailAddress, tradeNumber);
         MailOptions options = new()
         {
             Subject = language == "CHS"
@@ -550,11 +546,6 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
             </body>
             </html>
             """;
-    }
-
-    private Task SendMailAsync(MailOptions options)
-    {
-        return SendMailAsync(options);
     }
 
     private string ResolveFromAddress()

@@ -20,9 +20,11 @@ public sealed class PassportVerificationService : IPassportRegistrationVerificat
     private const int RegenerateThresholdSeconds = 60;
 
     private readonly ConnectionMultiplexer redis;
+    private readonly ILogger<PassportVerificationService> logger;
 
     public PassportVerificationService(AppOptions appOptions, ILogger<PassportVerificationService> logger)
     {
+        this.logger = logger;
         string redisAddress = appOptions.RedisAddress;
         this.redis = ConnectionMultiplexer.Connect(redisAddress);
     }
@@ -71,6 +73,12 @@ public sealed class PassportVerificationService : IPassportRegistrationVerificat
 
         db.KeyDelete($"{normalizedUserName}.{key}");
         db.KeyDelete($"{normalizedUserName}.{key}.regenerate");
+    }
+
+    public async Task RevokeUndeliveredCodeAsync(string normalizedUserName, string key, string code, Exception exception)
+    {
+        logger.LogWarning("Passport email delivery failed ({ExceptionType})", exception.GetType().Name);
+        await ConsumeCode(normalizedUserName, key, code).ExecuteAsync().ConfigureAwait(false);
     }
 
     public Task InvalidateEmailCodesAsync(string oldNormalizedName, string newNormalizedName)
