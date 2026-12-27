@@ -370,6 +370,7 @@ src/Snap.Hutao.Extended.Server/.idea
 
 .env
 .env.*
+mail.env
 !.env.example
 src/Snap.Hutao.Extended.Server/redis
 

@@ -580,7 +580,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
             Subject = options.Subject,
             From =
             {
-                new MailboxAddress("Snap Hutao Extended", ResolveFromAddress()),
+                new MailboxAddress(smtpOptions.DisplayName, ResolveFromAddress()),
             },
             To =
             {

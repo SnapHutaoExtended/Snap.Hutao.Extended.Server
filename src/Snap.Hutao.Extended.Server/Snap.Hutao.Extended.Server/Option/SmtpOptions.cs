@@ -16,4 +16,6 @@ public sealed class SmtpOptions
     public string UserName { get; set; } = default!;
 
     public string EmailAddress { get; set; } = default!;
+
+    public string DisplayName { get; set; } = "Snap Hutao Extended";
 }

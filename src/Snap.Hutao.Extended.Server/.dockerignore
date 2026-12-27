@@ -2,6 +2,7 @@
 **/.dockerignore
 **/.env
 **/.env.*
+**/mail.env
 **/.git
 **/.gitignore
 **/.project
