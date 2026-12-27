@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Snap.Hutao.Extended.Server.Migrations;
 
+/// <summary>Preserve the contents of withdrawn client announcements.</summary>
 public partial class WithdrawAnnouncement : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

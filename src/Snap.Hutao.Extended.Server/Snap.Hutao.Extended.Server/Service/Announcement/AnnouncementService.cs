@@ -26,6 +26,11 @@ public sealed class AnnouncementService
             or "JP" or "KR" or "PT" or "RU" or "TH" or "TR" or "VI" ? normalized : "ALL";
     }
 
+    public static Version NormalizeVersion(Version version)
+    {
+        return new(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
+    }
+
     public async ValueTask<List<EntityAnnouncement>> GetAnnouncementsAsync(Version currentVersion, string locale, IReadOnlySet<long> excludedIds)
     {
         long limit = (DateTimeOffset.UtcNow - MinAnnouncementTimeThreshold).ToUnixTimeSeconds();
@@ -54,11 +59,6 @@ public sealed class AnnouncementService
         }
 
         return result;
-    }
-
-    public static Version NormalizeVersion(Version version)
-    {
-        return new(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
     }
 
     public async ValueTask ProcessUploadAnnouncementAsync(HutaoUploadAnnouncement announcement)
