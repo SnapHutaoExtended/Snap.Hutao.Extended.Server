@@ -17,6 +17,8 @@ public class StatisticsTracker
     #region Counters
 
     // 对应层满星 | 出场
+    private readonly int scheduleId = SpiralAbyssScheduleId.GetForNow();
+
     private readonly Map<AvatarId, int> level09PresentCounter = [];
     private readonly Map<AvatarId, int> level10PresentCounter = [];
     private readonly Map<AvatarId, int> level11PresentCounter = [];
@@ -73,13 +75,12 @@ public class StatisticsTracker
     private long totalSpiralAbyssBattleTimesCounter;
     #endregion
 
-    private readonly int scheduleId = SpiralAbyssScheduleId.GetForNow();
-
     public long LastId { get; private set; } = -1;
 
     public void Track(EntityRecord record)
     {
         LastId = record.PrimaryId;
+
         // The legacy table holds the most recent upload per UID, even across resets.
         if (SpiralAbyssScheduleId.GetForDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(record.UploadTime)) != scheduleId)
         {
