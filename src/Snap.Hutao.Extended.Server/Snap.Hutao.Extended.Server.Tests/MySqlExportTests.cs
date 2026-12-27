@@ -58,7 +58,8 @@ public sealed class MySqlExportTests
                 "20261206153125_AddWebAccountManagement", "20261207000000_AddBenefitGrants",
                 "20261207163608_AddDesktopApplicationAuthorization", "20261207172740_AddDesktopGachaBackups",
                 "20261207190149_AddDeveloperPlatform", "20261209000000_AddDesktopScopeRequests",
-                "20261210000000_AddWebGithubSettings",
+                "20261210000000_AddWebGithubSettings", "20261227204000_AddHardChallengeStatistics",
+            "20261227210800_WithdrawAnnouncement",
             ],
                 await context.Database.GetPendingMigrationsAsync());
             await context.Database.MigrateAsync();

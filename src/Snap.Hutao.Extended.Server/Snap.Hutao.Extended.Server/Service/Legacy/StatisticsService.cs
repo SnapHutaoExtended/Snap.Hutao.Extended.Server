@@ -16,13 +16,13 @@ public sealed class StatisticsService
     /// 统计服务正在工作
     /// </summary>
     public const string Working = "StatisticsService.Working";
-    private const int Partion = 512;
+    internal const int Partition = 512;
 
     internal static readonly SemaphoreSlim RefreshLock = new(1, 1);
 
     // Compile queries that used multiple times to increase performance
-    private static readonly Func<AppDbContext, long, IEnumerable<EntityRecord>> PartionQuery = EF.CompileQuery((AppDbContext context, long lastId) =>
-        context.Records.AsNoTracking().OrderBy(r => r.PrimaryId).Where(r => r.PrimaryId > lastId).Take(Partion));
+    private static readonly Func<AppDbContext, long, IEnumerable<EntityRecord>> PartitionQuery = EF.CompileQuery((AppDbContext context, long lastId) =>
+        context.Records.AsNoTracking().OrderBy(r => r.PrimaryId).Where(r => r.PrimaryId > lastId).Take(Partition));
 
     private static readonly Func<AppDbContext, long, IEnumerable<EntityAvatar>> AvatarQuery = EF.CompileQuery((AppDbContext context, long recordId) =>
         context.Avatars.AsNoTracking().Where(a => a.RecordId == recordId));
@@ -87,9 +87,9 @@ public sealed class StatisticsService
         int count = 0;
         while (true)
         {
-            logger.LogInformation("StatisticsService: Processing {Count} records", count += Partion);
+            logger.LogInformation("StatisticsService: Processing {Count} records", count += Partition);
 
-            List<EntityRecord> partialRecords = PartionQuery(appDbContext, tracker.LastId).ToList();
+            List<EntityRecord> partialRecords = PartitionQuery(appDbContext, tracker.LastId).ToList();
             foreach (ref EntityRecord record in CollectionsMarshal.AsSpan(partialRecords))
             {
                 record.Avatars = AvatarQuery(appDbContext, record.PrimaryId).ToList();
@@ -103,7 +103,7 @@ public sealed class StatisticsService
                 tracker.Track(record);
             }
 
-            if (partialRecords.Count < Partion)
+            if (partialRecords.Count < Partition)
             {
                 break;
             }
