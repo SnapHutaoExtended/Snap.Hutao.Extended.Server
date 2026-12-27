@@ -138,7 +138,6 @@ public static class Program
             .AddScoped<PizzaHelperRecordService>()
             .AddScoped<RecordService>()
             .AddScoped<SpiralAbyssStatisticsService>()
-            .AddScoped<TelemetryService>()
             .AddScoped<RedeemService>()
             .AddSingleton<AfdianWebhookService>()
             .AddSingleton<CdnExpireService>()
@@ -239,6 +238,7 @@ public static class Program
                 };
             });
 
+        TelemetryService.Configure(services);
         services.AddClientUserAgentManagement(appOptions.ClientUserAgentAdmin);
         services.AddWebPortal();
         DesktopResourcesController.ConfigureExportLimits(services);

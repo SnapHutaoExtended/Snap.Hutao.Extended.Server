@@ -1,86 +1,76 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Extended.Server.Extension;
-using Snap.Hutao.Extended.Server.Model.Context;
-using Snap.Hutao.Extended.Server.Model.Entity.Telemetry;
+using Microsoft.AspNetCore.RateLimiting;
 using Snap.Hutao.Extended.Server.Model.Upload;
+using Snap.Hutao.Extended.Server.Service.WebPortal;
+using StackExchange.Redis;
+using System.Globalization;
 
 namespace Snap.Hutao.Extended.Server.Service.Telemetry;
 
-// Scoped
-public sealed class TelemetryService
+public sealed class TelemetryService(RedisWebPortalStore store)
 {
-    private readonly AppDbContext appDbContext;
+    public const string RateLimit = "crash-summary";
+    internal const string Prefix = "hutao:crash-summary:v1:";
 
-    public TelemetryService(AppDbContext appDbContext)
+    public static void Configure(IServiceCollection services)
     {
-        this.appDbContext = appDbContext;
+        services.AddScoped<TelemetryService>();
+        services.AddRateLimiter(options => options.AddFixedWindowLimiter(RateLimit, limiter =>
+        {
+            limiter.PermitLimit = 300;
+            limiter.Window = TimeSpan.FromMinutes(1);
+        }));
     }
 
-    public async ValueTask<CrashLogProcessResult> ProcessCrashLogAsync(HutaoUploadLog uploadLog, string version)
+    public async Task<bool> CountAsync(CrashSummaryUpload summary)
     {
-        if (uploadLog.Id == null || uploadLog.Time == 0)
+        if (!summary.IsValid())
         {
-            return CrashLogProcessResult.InvalidData;
+            return false;
         }
 
-        string info = uploadLog.Info;
-        HutaoLog? log = await appDbContext.HutaoLogs.SingleOrDefaultAsync(log => log.Info == info).ConfigureAwait(false);
-
-        if (log != null)
+        DateTime day = DateTime.UtcNow.Date;
+        IDatabase database = await store.GetDatabaseAsync().ConfigureAwait(false);
+        ITransaction transaction = database.CreateTransaction();
+        string key = Key(day);
+        string field = FormattableString.Invariant($"{summary.Version}|{summary.Windows}|{summary.Category}");
+        Task<long> count = transaction.HashIncrementAsync(key, field);
+        Task<bool> expiry = transaction.KeyExpireAsync(key, day.AddDays(30));
+        if (!await transaction.ExecuteAsync().ConfigureAwait(false))
         {
-            log.Count += 1;
-            log.Version = version;
+            return false;
         }
-        else
+
+        await Task.WhenAll(count, expiry).ConfigureAwait(false);
+        return await expiry.ConfigureAwait(false);
+    }
+
+    public async Task<object> TodayAsync()
+    {
+        DateTime day = DateTime.UtcNow.Date;
+        IDatabase database = await store.GetDatabaseAsync().ConfigureAwait(false);
+        HashEntry[] stats = await database.HashGetAllAsync(Key(day)).ConfigureAwait(false);
+        return new
         {
-            log = new HutaoLog
+            date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            counts = stats.Select(item =>
             {
-                Info = info,
-                Count = 1,
-                Version = version,
-            };
-
-            appDbContext.HutaoLogs.Add(log);
-        }
-
-        HashSet<string> allowedVersions = [.. appDbContext.AllowedVersions.Select(v => v.Header)];
-        if (!allowedVersions.Contains(version))
-        {
-            log.Resolved = true;
-        }
-
-        await appDbContext.SaveChangesAsync().ConfigureAwait(false);
-
-        HutaoLogSingleItem singleItem = new()
-        {
-            LogId = log.PrimaryId,
-            DeviceId = uploadLog.Id,
-            Time = uploadLog.Time,
+                string[] fields = item.Name.ToString().Split('|');
+                return new
+                {
+                    version = fields[0],
+                    windows = int.Parse(fields[1], CultureInfo.InvariantCulture),
+                    category = int.Parse(fields[2], CultureInfo.InvariantCulture),
+                    count = (long)item.Value,
+                };
+            }).OrderByDescending(row => row.count),
         };
-        await appDbContext.HutaoLogSingleItems.AddAndSaveAsync(singleItem).ConfigureAwait(false);
-
-        return CrashLogProcessResult.Ok;
     }
 
-    public async ValueTask<List<HutaoLog>> GetLogsByDeviceId(string deviceId)
+    internal static string Key(DateTime day)
     {
-        List<HutaoLogSingleItem> items = await appDbContext.HutaoLogSingleItems
-            .AsNoTracking()
-            .Where(i => i.DeviceId == deviceId)
-            .OrderByDescending(i => i.Time)
-            .Take(3)
-            .ToListAsync()
-            .ConfigureAwait(false);
-
-        List<HutaoLog> logs = items.SelectList(item =>
-        {
-            HutaoLog log = appDbContext.HutaoLogs.AsNoTracking().Single(x => x.PrimaryId == item.LogId);
-            log.Time = item.Time;
-            return log;
-        });
-
-        return logs;
+        return Prefix + day.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
     }
 }
