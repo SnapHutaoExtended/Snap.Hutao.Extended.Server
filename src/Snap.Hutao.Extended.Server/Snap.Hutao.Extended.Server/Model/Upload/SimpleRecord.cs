@@ -26,13 +26,13 @@ public sealed class SimpleRecord
             return false;
         }
 
-        if (Uid is null || Uid.Length < 9)
+        if (Uid is null || Uid.Length is < 9 or > 10 || !Uid.All(char.IsAsciiDigit))
         {
             return false;
         }
 
         // 较老的客户端上传的不兼容数据
-        if (SpiralAbyss!.TotalWinTimes == 0 || SpiralAbyss.TotalBattleTimes == 0)
+        if (SpiralAbyss?.Damage is null || SpiralAbyss.Floors is null || SpiralAbyss.TotalWinTimes <= 0 || SpiralAbyss.TotalBattleTimes <= 0)
         {
             return false;
         }
@@ -47,6 +47,11 @@ public sealed class SimpleRecord
         // 上下半不完整的楼层
         foreach (ref SimpleFloor floor in CollectionsMarshal.AsSpan(SpiralAbyss.Floors))
         {
+            if (floor?.Levels is null)
+            {
+                return false;
+            }
+
             if (floor.Index < 9)
             {
                 continue;
@@ -54,7 +59,7 @@ public sealed class SimpleRecord
 
             foreach (ref SimpleLevel level in CollectionsMarshal.AsSpan(floor.Levels))
             {
-                if (level.Battles.Count != 2)
+                if (level?.Battles is not { Count: 2 } || level.Battles.Any(battle => battle?.Avatars is not { Count: >= 1 and <= 4 }))
                 {
                     return false;
                 }
@@ -91,7 +96,10 @@ public sealed class SimpleRecord
 
         foreach (ref readonly SimpleAvatar avatar in CollectionsMarshal.AsSpan(Avatars))
         {
-            uidOwns.Add(avatar.AvatarId);
+            if (avatar?.ReliquarySetIds is null || !uidOwns.Add(avatar.AvatarId))
+            {
+                return false;
+            }
 
             if (avatar.WeaponId <= 0 || avatar.WeaponId.StringLength() != 5)
             {

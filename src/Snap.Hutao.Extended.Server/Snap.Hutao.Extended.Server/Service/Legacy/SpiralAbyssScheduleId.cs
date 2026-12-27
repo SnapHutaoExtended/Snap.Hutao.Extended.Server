@@ -8,6 +8,13 @@ public static class SpiralAbyssScheduleId
     private static readonly TimeSpan Utc8 = new(8, 0, 0);
     private static readonly DateTimeOffset AcrobaticsBattleIntroducedTime = new(2024, 7, 1, 4, 0, 0, Utc8);
 
+    public static DateTimeOffset StartOfPeriod(DateTimeOffset date)
+    {
+        DateTimeOffset local = date.ToOffset(Utc8);
+        DateTimeOffset reset = new(local.Year, local.Month, 16, 4, 0, 0, Utc8);
+        return local < reset ? reset.AddMonths(-1) : reset;
+    }
+
     public static int GetForNow()
     {
         return GetForDateTimeOffset(DateTimeOffset.UtcNow);

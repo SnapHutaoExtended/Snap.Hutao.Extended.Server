@@ -50,19 +50,28 @@ public sealed class SpiralAbyssStatisticsService
 
     public void SaveStatistics<T>(int scheduleId, string name, T data)
     {
-        string serialized = JsonSerializer.Serialize(data);
-        LegacyStatistics? statistics = appDbContext.Statistics
-            .Where(s => s.ScheduleId == scheduleId)
-            .SingleOrDefault(s => s.Name == name);
+        SaveSnapshot(scheduleId, new Dictionary<string, object?> { [name] = data });
+    }
 
-        if (statistics == null)
+    internal void SaveSnapshot(int scheduleId, IReadOnlyDictionary<string, object?> snapshot)
+    {
+        var serialized = snapshot.ToDictionary(pair => pair.Key, pair => JsonSerializer.Serialize(pair.Value));
+        var existing = appDbContext.Statistics.Where(s => s.ScheduleId == scheduleId).ToDictionary(s => s.Name);
+        foreach ((string name, string data) in serialized)
         {
-            statistics = LegacyStatistics.CreateWithNameAndScheduleId(name, scheduleId);
-            appDbContext.Statistics.Add(statistics);
+            if (!existing.TryGetValue(name, out LegacyStatistics? item))
+            {
+                item = LegacyStatistics.CreateWithNameAndScheduleId(name, scheduleId);
+                appDbContext.Statistics.Add(item);
+            }
+
+            item.Data = data;
         }
 
-        statistics.Data = serialized;
         appDbContext.SaveChanges();
-        memoryCache.Set($"{name}:{scheduleId}", data, TimeSpan.FromDays(1));
+        foreach ((string name, object? data) in snapshot)
+        {
+            memoryCache.Set($"{name}:{scheduleId}", data, TimeSpan.FromDays(1));
+        }
     }
 }

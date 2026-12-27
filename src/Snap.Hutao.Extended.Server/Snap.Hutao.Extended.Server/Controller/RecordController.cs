@@ -32,7 +32,7 @@ public class RecordController : ControllerBase
 
         if (returningRank && result < RecordUploadResult.None)
         {
-            Rank rank = await rankService.RetriveRankAsync(record.Uid!).ConfigureAwait(false);
+            Rank rank = await rankService.RetrieveRankAsync(record.Uid!).ConfigureAwait(false);
             return Response<Rank>.Success("获取排行数据成功", rank);
         }
         else
@@ -62,7 +62,7 @@ public class RecordController : ControllerBase
             return Model.Response.Response.Fail(ReturnCode.ComputingStatistics, "正在计算统计数据", ServerKeys.ServerRecordComputingStatistics2);
         }
 
-        if (!int.TryParse(uid, out _) || uid.Length < 9)
+        if (uid is null || uid.Length is < 9 or > 10 || !uid.All(char.IsAsciiDigit))
         {
             return Model.Response.Response.Fail(ReturnCode.InvalidQueryString, $"{uid}不是合法的uid", ServerKeys.ServerRecordInvalidUid);
         }
@@ -79,12 +79,12 @@ public class RecordController : ControllerBase
             return Model.Response.Response.Fail(ReturnCode.ComputingStatistics, "正在计算统计数据", ServerKeys.ServerRecordComputingStatistics2);
         }
 
-        if (!int.TryParse(uid, out _) || uid.Length < 9)
+        if (uid is null || uid.Length is < 9 or > 10 || !uid.All(char.IsAsciiDigit))
         {
             return Model.Response.Response.Fail(ReturnCode.InvalidQueryString, $"{uid}不是合法的uid", ServerKeys.ServerRecordInvalidUid);
         }
 
-        Rank rank = await rankService.RetriveRankAsync(uid).ConfigureAwait(false);
+        Rank rank = await rankService.RetrieveRankAsync(uid).ConfigureAwait(false);
         return Response<Rank>.Success("获取排行数据成功", rank);
     }
 }

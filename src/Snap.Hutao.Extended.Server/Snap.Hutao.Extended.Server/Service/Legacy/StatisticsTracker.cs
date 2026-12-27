@@ -75,7 +75,18 @@ public class StatisticsTracker
     private long totalSpiralAbyssBattleTimesCounter;
     #endregion
 
+    public StatisticsTracker()
+    {
+    }
+
+    internal StatisticsTracker(int scheduleId)
+    {
+        this.scheduleId = scheduleId;
+    }
+
     public long LastId { get; private set; } = -1;
+
+    internal int Count => totalRecordCounter;
 
     public void Track(EntityRecord record)
     {
@@ -172,6 +183,8 @@ public class StatisticsTracker
 
     public Overview CompleteTracking(SpiralAbyssStatisticsService spiralAbyssStatisticsService, ValueStopwatch stopwatch)
     {
+        Dictionary<string, object?> snapshot = [];
+
         // 角色出场率 AvatarAppearanceRank
         {
             List<AvatarAppearanceRank> avatarAppearanceRanks =
@@ -182,7 +195,7 @@ public class StatisticsTracker
                 StatisticsTrackerHelper.AvatarAppearanceRank(12, level12PresentCounter, level12TotalRecordCounter),
             ];
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.AvatarAppearanceRank, avatarAppearanceRanks);
+            snapshot[LegacyStatistics.AvatarAppearanceRank] = avatarAppearanceRanks;
         }
 
         // 角色使用率 AvatarUsageRank
@@ -195,7 +208,7 @@ public class StatisticsTracker
                 StatisticsTrackerHelper.AvatarUsageRank(12, level12PresentCounter, level12RecordwithAvatarCounter),
             ];
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.AvatarUsageRank, avatarUsageRanks);
+            snapshot[LegacyStatistics.AvatarUsageRank] = avatarUsageRanks;
         }
 
         // AvatarConstellationInfo
@@ -207,7 +220,7 @@ public class StatisticsTracker
                 return StatisticsTrackerHelper.AvatarConstellationInfo(avatar, totalRecordCounter, kvp.Value, constellationCounter);
             }).ToList();
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.AvatarConstellationInfo, avatarConstellationInfos);
+            snapshot[LegacyStatistics.AvatarConstellationInfo] = avatarConstellationInfos;
         }
 
         // AvatarCollocation
@@ -223,7 +236,7 @@ public class StatisticsTracker
                 return StatisticsTrackerHelper.AvatarCollocation(avatar, avatarBuildCounter, weaponBuildCounter, reliquaryBuildCounter);
             }).ToList();
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.AvatarCollocation, avatarCollocations);
+            snapshot[LegacyStatistics.AvatarCollocation] = avatarCollocations;
         }
 
         // WeaponCollocation
@@ -236,7 +249,7 @@ public class StatisticsTracker
                 return StatisticsTrackerHelper.WeaponCollocation(weapon, avatarBuildCounter);
             }).ToList();
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.WeaponCollocation, weaponCollocations);
+            snapshot[LegacyStatistics.WeaponCollocation] = weaponCollocations;
         }
 
         // 队伍出场 TeamAppearance
@@ -249,7 +262,7 @@ public class StatisticsTracker
                 StatisticsTrackerHelper.TeamAppearance(12, level12Battle1TeamCounter, level12Battle2TeamCounter),
             ];
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.TeamAppearance, teamAppearances);
+            snapshot[LegacyStatistics.TeamAppearance] = teamAppearances;
         }
 
         // 总览数据 Overview
@@ -270,7 +283,8 @@ public class StatisticsTracker
                 TimeAverage = totalRecordCounter == 0 ? 0D : totalTime / totalRecordCounter,
             };
 
-            spiralAbyssStatisticsService.SaveStatistics(scheduleId, LegacyStatistics.Overview, overview);
+            snapshot[LegacyStatistics.Overview] = overview;
+            spiralAbyssStatisticsService.SaveSnapshot(scheduleId, snapshot);
 
             return overview;
         }

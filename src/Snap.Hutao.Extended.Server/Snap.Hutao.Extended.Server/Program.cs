@@ -143,7 +143,7 @@ public static class Program
             .AddSingleton<CdnExpireService>()
             .AddSingleton<GachaLogExpireService>()
             .AddSingleton<IAuthorizationMiddlewareResultHandler, ResponseAuthorizationMiddlewareResultHandler>()
-            .AddSingleton<IRankService, RankService>()
+            .AddScoped<IRankService, RankService>()
             .AddSingleton<MailService>()
             .AddSingleton<IAccountRecoveryMailer>(provider => provider.GetRequiredService<MailService>())
             .AddSingleton<IGachaExportMailer>(provider => provider.GetRequiredService<MailService>())

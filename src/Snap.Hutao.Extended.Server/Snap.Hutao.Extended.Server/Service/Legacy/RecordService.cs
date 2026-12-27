@@ -9,7 +9,6 @@ using Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss;
 using Snap.Hutao.Extended.Server.Model.Upload;
 using Snap.Hutao.Extended.Server.Service.Expire;
 using Snap.Hutao.Extended.Server.Service.Legacy.PizzaHelper;
-using Snap.Hutao.Extended.Server.Service.Ranking;
 using System.Runtime.InteropServices;
 
 namespace Snap.Hutao.Extended.Server.Service.Legacy;
@@ -22,7 +21,6 @@ public sealed class RecordService
 
     private readonly IMemoryCache memoryCache;
     private readonly AppDbContext appDbContext;
-    private readonly IRankService rankService;
     private readonly GachaLogExpireService gachaLogExpireService;
     private readonly PizzaHelperRecordService pizzaHelperRecordService;
     private readonly ILogger<RecordService> logger;
@@ -31,7 +29,6 @@ public sealed class RecordService
     {
         memoryCache = serviceProvider.GetRequiredService<IMemoryCache>();
         appDbContext = serviceProvider.GetRequiredService<AppDbContext>();
-        rankService = serviceProvider.GetRequiredService<IRankService>();
         gachaLogExpireService = serviceProvider.GetRequiredService<GachaLogExpireService>();
         pizzaHelperRecordService = serviceProvider.GetRequiredService<PizzaHelperRecordService>();
         logger = serviceProvider.GetRequiredService<ILogger<RecordService>>();
@@ -49,7 +46,7 @@ public sealed class RecordService
             return RecordUploadResult.UidBanned;
         }
 
-        if (record.SpiralAbyss is null)
+        if (record.SpiralAbyss?.Damage is null || record.SpiralAbyss.Floors is null)
         {
             return RecordUploadResult.InvalidData;
         }
@@ -71,6 +68,11 @@ public sealed class RecordService
 
         using (await UploadingUids.LockAsync(record.Uid).ConfigureAwait(false))
         {
+            if (record.SpiralAbyss.ScheduleId != SpiralAbyssScheduleId.GetForNow())
+            {
+                return RecordUploadResult.NotCurrentSchedule;
+            }
+
             RecordUploadResult result = await SaveRecordAsync(record).ConfigureAwait(false);
             try
             {
@@ -249,9 +251,6 @@ public sealed class RecordService
             await transaction.CommitAsync().ConfigureAwait(false);
         }
 
-        // Redis rank sync
-        await rankService.SaveRankAsync(record.Uid!, record.SpiralAbyss.Damage, record.SpiralAbyss.TakeDamage).ConfigureAwait(false);
-
         return result;
     }
 
@@ -264,7 +263,8 @@ public sealed class RecordService
             return (false, false);
         }
 
-        if (!await appDbContext.SpiralAbysses.AnyAsync(s => s.RecordId == entityRecord.PrimaryId).ConfigureAwait(false))
+        if (entityRecord.UploadTime < SpiralAbyssScheduleId.StartOfPeriod(DateTimeOffset.UtcNow).ToUnixTimeSeconds()
+            || !await appDbContext.SpiralAbysses.AnyAsync(s => s.RecordId == entityRecord.PrimaryId).ConfigureAwait(false))
         {
             return (false, true);
         }

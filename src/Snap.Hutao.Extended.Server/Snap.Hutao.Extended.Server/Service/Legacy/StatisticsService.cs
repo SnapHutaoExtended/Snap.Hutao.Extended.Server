@@ -18,6 +18,8 @@ public sealed class StatisticsService
     public const string Working = "StatisticsService.Working";
     private const int Partion = 512;
 
+    internal static readonly SemaphoreSlim RefreshLock = new(1, 1);
+
     // Compile queries that used multiple times to increase performance
     private static readonly Func<AppDbContext, long, IEnumerable<EntityRecord>> PartionQuery = EF.CompileQuery((AppDbContext context, long lastId) =>
         context.Records.AsNoTracking().OrderBy(r => r.PrimaryId).Where(r => r.PrimaryId > lastId).Take(Partion));
@@ -48,7 +50,7 @@ public sealed class StatisticsService
 
     public async Task RunAsync()
     {
-        if (memoryCache.TryGetValue(Working, out _))
+        if (!await RefreshLock.WaitAsync(0).ConfigureAwait(false))
         {
             return;
         }
@@ -56,19 +58,28 @@ public sealed class StatisticsService
         try
         {
             memoryCache.Set(Working, true);
-
-            StatisticsTracker tracker = new();
-
-            ValueStopwatch stopwatch = ValueStopwatch.StartNew();
-            await Task.Run(() => RunCore(tracker)).ConfigureAwait(false);
-            Overview overview = tracker.CompleteTracking(spiralAbyssStatisticsService, stopwatch);
-
-            // await discordService.ReportSpiralAbyssStatisticsAsync(overview).ConfigureAwait(false);
+            await SavePeriodAsync(SpiralAbyssScheduleId.GetForNow(), false).ConfigureAwait(false);
         }
         finally
         {
             memoryCache.Remove(Working);
+            RefreshLock.Release();
         }
+    }
+
+    internal async Task SavePeriodAsync(int scheduleId, bool preservePrevious)
+    {
+        StatisticsTracker tracker = new(scheduleId);
+        ValueStopwatch stopwatch = ValueStopwatch.StartNew();
+        await Task.Run(() => RunCore(tracker)).ConfigureAwait(false);
+        if (preservePrevious && spiralAbyssStatisticsService.GetStatistics<Overview>(LegacyStatistics.Overview, scheduleId) is { } previous
+            && tracker.Count < previous.RecordTotal)
+        {
+            // A prior cleanup or a new upload may already have removed rows belonging to the previous period.
+            return;
+        }
+
+        tracker.CompleteTracking(spiralAbyssStatisticsService, stopwatch);
     }
 
     private void RunCore(StatisticsTracker tracker)

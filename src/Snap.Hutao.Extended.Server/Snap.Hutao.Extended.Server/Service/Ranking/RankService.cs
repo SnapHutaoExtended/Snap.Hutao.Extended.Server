@@ -2,134 +2,57 @@
 // Licensed under the MIT license.
 
 using Snap.Hutao.Extended.Server.Model.Context;
-using Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss;
 using Snap.Hutao.Extended.Server.Model.Legacy;
-using Snap.Hutao.Extended.Server.Model.Upload;
-using Snap.Hutao.Extended.Server.Option;
-using StackExchange.Redis;
+using Snap.Hutao.Extended.Server.Service.Legacy;
 
 namespace Snap.Hutao.Extended.Server.Service.Ranking;
 
-// Singleton
-public sealed class RankService : IRankService, IDisposable
+public sealed class RankService(AppDbContext database) : IRankService
 {
-    private readonly IServiceScopeFactory scopeFactory;
-    private readonly ConnectionMultiplexer redis;
-
-    public RankService(IServiceScopeFactory scopeFactory, AppOptions appOptions, ILogger<RankService> logger)
+    public async Task<Rank> RetrieveRankAsync(string uid)
     {
-        this.scopeFactory = scopeFactory;
-        string redisAddress = appOptions.RedisAddress;
-        logger.LogInformation("Using Redis: {config}", redisAddress);
-        redis = ConnectionMultiplexer.Connect(redisAddress);
-    }
-
-    /// <summary>
-    /// 将排行存入 Redis
-    /// </summary>
-    /// <param name="uid">uid</param>
-    /// <param name="damage">造成伤害</param>
-    /// <param name="takeDamage">受到伤害</param>
-    /// <returns>任务</returns>
-    public async Task SaveRankAsync(string uid, SimpleRank damage, SimpleRank? takeDamage)
-    {
-        IDatabase db = redis.GetDatabase(12);
-
-        // 保存使用过的键
-        await db.SetAddAsync("Hutao.UsedKeys", "Hutao.Damage.Avatar.All").ConfigureAwait(false);
-        await db.SetAddAsync("Hutao.UsedKeys", "Hutao.TakeDamage.Avatar.All").ConfigureAwait(false);
-
-        // 造成伤害
-        await db.SetAddAsync("Hutao.UsedKeys", $"Hutao.Damage.Avatar.{damage.AvatarId}").ConfigureAwait(false);
-        await db.SortedSetAddAsync($"Hutao.Damage.Avatar.{damage.AvatarId}", uid, damage.Value).ConfigureAwait(false);
-        await db.SortedSetAddAsync("Hutao.Damage.Avatar.All", uid, damage.Value).ConfigureAwait(false);
-
-        // 受到伤害
-        if (takeDamage != null)
-        {
-            await db.SetAddAsync("Hutao.UsedKeys", $"Hutao.TakeDamage.Avatar.{takeDamage.AvatarId}").ConfigureAwait(false);
-            await db.SortedSetAddAsync($"Hutao.TakeDamage.Avatar.{takeDamage.AvatarId}", uid, takeDamage.Value).ConfigureAwait(false);
-            await db.SortedSetAddAsync("Hutao.TakeDamage.Avatar.All", uid, takeDamage.Value).ConfigureAwait(false);
-        }
-    }
-
-    /// <summary>
-    /// 异步获取排行
-    /// </summary>
-    /// <param name="uid">uid</param>
-    /// <returns>排行数据</returns>
-    public async Task<Rank> RetriveRankAsync(string uid)
-    {
-        EntityDamageRank? damage;
-        EntityTakeDamageRank? takeDamage;
-
-        using (IServiceScope scope = scopeFactory.CreateScope())
-        {
-            AppDbContext appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            damage = appDbContext.DamageRanks.AsNoTracking().SingleOrDefault(r => r.Uid == uid);
-            takeDamage = appDbContext.TakeDamageRanks.AsNoTracking().SingleOrDefault(r => r.Uid == uid);
-        }
-
-        if (damage == null)
+        // Use the committed rows so a repeated submission, changed avatar or cache restart cannot leave stale ranks.
+        long cutoff = SpiralAbyssScheduleId.StartOfPeriod(DateTimeOffset.UtcNow).ToUnixTimeSeconds();
+        var damage = database.DamageRanks.AsNoTracking()
+            .Where(row => row.SpiralAbyss.Record.UploadTime >= cutoff)
+            .Select(row => new Entry { Avatar = row.AvatarId, Value = row.Value, Uid = row.Uid });
+        RankValue? dealt = await ReadAsync(damage, uid).ConfigureAwait(false);
+        if (dealt is null)
         {
             return new(null, null);
         }
 
-        IDatabase db = redis.GetDatabase(12);
-
-        long damageIndex = await db.SortedSetRankAsync("Hutao.Damage.Avatar.All", uid).ConfigureAwait(false) ?? 0;
-        long damageTotal = await db.SortedSetLengthAsync("Hutao.Damage.Avatar.All").ConfigureAwait(false);
-        long avatarDamageIndex = await db.SortedSetRankAsync($"Hutao.Damage.Avatar.{damage.AvatarId}", uid).ConfigureAwait(false) ?? 0;
-        long avatarDamageTotal = await db.SortedSetLengthAsync($"Hutao.Damage.Avatar.{damage.AvatarId}").ConfigureAwait(false);
-
-        RankValue damageValue = new(
-            damage.AvatarId,
-            damage.Value,
-            GetRankValue(damageIndex, damageTotal),
-            GetRankValue(avatarDamageIndex, avatarDamageTotal));
-
-        if (takeDamage == null)
-        {
-            return new Rank(damageValue, null);
-        }
-
-        long takeDamageIndex = await db.SortedSetRankAsync("Hutao.TakeDamage.Avatar.All", uid).ConfigureAwait(false) ?? 0;
-        long takeDamageTotal = await db.SortedSetLengthAsync("Hutao.TakeDamage.Avatar.All").ConfigureAwait(false);
-        long avatarTakeDamageIndex = await db.SortedSetRankAsync($"Hutao.TakeDamage.Avatar.{damage.AvatarId}", uid).ConfigureAwait(false) ?? 0;
-        long avatarTakeDamageTotal = await db.SortedSetLengthAsync($"Hutao.TakeDamage.Avatar.{damage.AvatarId}").ConfigureAwait(false);
-
-        RankValue takeDamageValue = new(
-            takeDamage.AvatarId,
-            takeDamage.Value,
-            GetRankValue(takeDamageIndex, takeDamageTotal),
-            GetRankValue(avatarTakeDamageIndex, avatarTakeDamageTotal));
-
-        return new Rank(damageValue, takeDamageValue);
+        var taken = database.TakeDamageRanks.AsNoTracking()
+            .Where(row => row.SpiralAbyss.Record.UploadTime >= cutoff)
+            .Select(row => new Entry { Avatar = row.AvatarId, Value = row.Value, Uid = row.Uid });
+        return new(dealt, await ReadAsync(taken, uid).ConfigureAwait(false));
     }
 
-    /// <summary>
-    /// 异步清除排行
-    /// </summary>
-    /// <returns>任务</returns>
-    public async Task<long> ClearRanksAsync()
+    private static async Task<RankValue?> ReadAsync(IQueryable<Entry> entries, string uid)
     {
-        IDatabase db = redis.GetDatabase(12);
-
-        RedisValue[] keys = await db.SetMembersAsync("Hutao.UsedKeys").ConfigureAwait(false);
-        RedisKey[] usedKeys = keys.Select(k => new RedisKey(k)).ToArray();
-
-        return await db.KeyDeleteAsync(usedKeys).ConfigureAwait(false);
+        var position = await entries.Where(entry => entry.Uid == uid)
+            .Select(entry => new
+            {
+                entry.Avatar,
+                entry.Value,
+                Overall = entries.Count(),
+                Below = entries.Count(other => other.Value <= entry.Value),
+                ByAvatar = entries.Count(other => other.Avatar == entry.Avatar),
+                BelowByAvatar = entries.Count(other => other.Avatar == entry.Avatar && other.Value <= entry.Value),
+            }).SingleOrDefaultAsync().ConfigureAwait(false);
+        return position is null ? null : new RankValue(
+            position.Avatar,
+            position.Value,
+            (double)position.Below / position.Overall,
+            (double)position.BelowByAvatar / position.ByAvatar);
     }
 
-    /// <inheritdoc/>
-    public void Dispose()
+    private sealed class Entry
     {
-        redis.Dispose();
-    }
+        public required string Uid { get; init; }
 
-    private static double GetRankValue(long index, long total)
-    {
-        return total == 0 ? 0 : (index + 1) / (double)total;
+        public int Avatar { get; init; }
+
+        public int Value { get; init; }
     }
 }
