@@ -20,7 +20,7 @@ public sealed class AnnouncementController : ControllerBase
     }
 
     [HttpPost("List")]
-    public async Task<IActionResult> List([FromBody] HashSet<long> excludedIds)
+    public async Task<IActionResult> List([FromBody] HashSet<long> excludedIds, [FromQuery] string? locale = null)
     {
         // Do not return any announcement for non hutao client requests
         if (!this.TryGetClientVersion(out Version? currentVersion))
@@ -29,7 +29,7 @@ public sealed class AnnouncementController : ControllerBase
         }
 
         List<EntityAnnouncement> results = await announcementService
-            .GetAnnouncementsAsync(currentVersion, "ALL", excludedIds)
+            .GetAnnouncementsAsync(currentVersion, AnnouncementService.LocaleOrDefault(locale), excludedIds ?? [])
             .ConfigureAwait(false);
 
         return Model.Response.Response<List<EntityAnnouncement>>.Success("获取公告成功", results);

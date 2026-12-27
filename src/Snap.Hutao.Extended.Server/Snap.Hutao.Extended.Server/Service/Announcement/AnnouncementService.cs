@@ -10,14 +10,20 @@ namespace Snap.Hutao.Extended.Server.Service.Announcement;
 // Scoped
 public sealed class AnnouncementService
 {
-    private const string SnapHutaoClientHeaderPrefix = "Snap Hutao/";
-    private static readonly TimeSpan MinAnnouncementTimeThreshold = TimeSpan.FromDays(30);
+    internal static readonly TimeSpan MinAnnouncementTimeThreshold = TimeSpan.FromDays(30);
 
     private readonly AppDbContext appDbContext;
 
     public AnnouncementService(AppDbContext appDbContext)
     {
         this.appDbContext = appDbContext;
+    }
+
+    public static string LocaleOrDefault(string? locale)
+    {
+        string? normalized = locale?.Trim().ToUpperInvariant();
+        return normalized is "CHS" or "CHT" or "DE" or "EN" or "ES" or "FR" or "ID" or "IT"
+            or "JP" or "KR" or "PT" or "RU" or "TH" or "TR" or "VI" ? normalized : "ALL";
     }
 
     public async ValueTask<List<EntityAnnouncement>> GetAnnouncementsAsync(Version currentVersion, string locale, IReadOnlySet<long> excludedIds)
@@ -27,7 +33,8 @@ public sealed class AnnouncementService
         List<EntityAnnouncement> anns = await appDbContext.Announcements
             .AsNoTracking()
             .OrderByDescending(ann => ann.LastUpdateTime)
-            .Where(ann => ann.Locale == locale)
+            .ThenByDescending(ann => ann.Id)
+            .Where(ann => ann.WithdrawnAt == null && (ann.Locale == "ALL" || ann.Locale == locale))
             .Where(ann => ann.LastUpdateTime >= limit)
             .ToListAsync()
             .ConfigureAwait(false);
@@ -35,7 +42,7 @@ public sealed class AnnouncementService
         List<EntityAnnouncement> result = [];
         foreach (EntityAnnouncement ann in anns)
         {
-            if (ann.TryGetMaxPresentVersion(out Version? maxPresentVersion) && maxPresentVersion < currentVersion)
+            if (ann.TryGetMaxPresentVersion(out Version? maxPresentVersion) && NormalizeVersion(maxPresentVersion) < NormalizeVersion(currentVersion))
             {
                 continue;
             }
@@ -47,6 +54,11 @@ public sealed class AnnouncementService
         }
 
         return result;
+    }
+
+    public static Version NormalizeVersion(Version version)
+    {
+        return new(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
     }
 
     public async ValueTask ProcessUploadAnnouncementAsync(HutaoUploadAnnouncement announcement)

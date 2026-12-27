@@ -13,7 +13,7 @@ namespace Snap.Hutao.Extended.Server.Migrations
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261227204000_AddHardChallengeStatistics";
+        public override string LastMigrationId => "20261227210800_WithdrawAnnouncement";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -249,6 +249,9 @@ namespace Snap.Hutao.Extended.Server.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<long?>("WithdrawnAt")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id", "Locale");
 

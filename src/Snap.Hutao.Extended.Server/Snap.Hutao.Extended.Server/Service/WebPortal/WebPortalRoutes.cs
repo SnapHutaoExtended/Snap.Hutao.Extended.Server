@@ -17,6 +17,7 @@ public static class WebPortalRoutes
         "account/maintenance/user-agent/",
         "account/maintenance/turnstile/",
         "account/maintenance/settings/",
+        "account/maintenance/announcements/",
         "account/maintenance/users/",
         "account/maintenance/user-activity/",
         "account/maintenance/desktop-applications/",

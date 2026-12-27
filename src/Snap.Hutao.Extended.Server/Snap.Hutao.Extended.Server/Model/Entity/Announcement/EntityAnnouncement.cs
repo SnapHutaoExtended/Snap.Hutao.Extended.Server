@@ -17,6 +17,9 @@ public sealed class EntityAnnouncement
 
     public long LastUpdateTime { get; set; }
 
+    [JsonIgnore]
+    public long? WithdrawnAt { get; set; }
+
     public string Title { get; set; } = default!;
 
     public string Content { get; set; } = default!;
