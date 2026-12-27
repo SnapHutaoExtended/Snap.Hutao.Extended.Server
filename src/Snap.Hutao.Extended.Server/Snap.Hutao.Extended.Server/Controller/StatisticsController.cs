@@ -64,7 +64,7 @@ public class StatisticsController : ControllerBase
     }
 
     private IActionResult GetStatistics<T>(string name, bool last)
-        where T : class
+        where T : class, new()
     {
         int scheduleId = SpiralAbyssScheduleId.GetForNow();
         if (last)
@@ -72,6 +72,16 @@ public class StatisticsController : ControllerBase
             scheduleId--;
         }
 
-        return Response<T>.Success("获取深渊统计数据成功", spiralAbyssStatisticsService.GetStatistics<T>(name, scheduleId)!);
+        T? data = spiralAbyssStatisticsService.GetStatistics<T>(name, scheduleId);
+        if (data is null)
+        {
+            data = new();
+            if (data is Overview overview)
+            {
+                overview.ScheduleId = scheduleId;
+            }
+        }
+
+        return Response<T>.Success("获取深渊统计数据成功", data);
     }
 }

@@ -73,11 +73,18 @@ public class StatisticsTracker
     private long totalSpiralAbyssBattleTimesCounter;
     #endregion
 
+    private readonly int scheduleId = SpiralAbyssScheduleId.GetForNow();
+
     public long LastId { get; private set; } = -1;
 
     public void Track(EntityRecord record)
     {
         LastId = record.PrimaryId;
+        // The legacy table holds the most recent upload per UID, even across resets.
+        if (SpiralAbyssScheduleId.GetForDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(record.UploadTime)) != scheduleId)
+        {
+            return;
+        }
 
         ++totalRecordCounter;
         Map<AvatarId, EntityAvatar> holdingAvatarMap = [];
@@ -164,8 +171,6 @@ public class StatisticsTracker
 
     public Overview CompleteTracking(SpiralAbyssStatisticsService spiralAbyssStatisticsService, ValueStopwatch stopwatch)
     {
-        int scheduleId = SpiralAbyssScheduleId.GetForNow();
-
         // 角色出场率 AvatarAppearanceRank
         {
             List<AvatarAppearanceRank> avatarAppearanceRanks =
