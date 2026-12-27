@@ -2,8 +2,12 @@
 // Licensed under the MIT license.
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Snap.Hutao.Extended.Server.Controller;
+using Snap.Hutao.Extended.Server.Job;
+using Snap.Hutao.Extended.Server.Model.Context;
 using Snap.Hutao.Extended.Server.Model.Entity.GachaLog;
 using Snap.Hutao.Extended.Server.Model.GachaLog;
 using Snap.Hutao.Extended.Server.Model.Metadata;
@@ -71,6 +75,81 @@ public sealed class GlobalWishStatisticsTests
         Assert.Equal(GachaEventStatisticsStatus.InvalidItemDetected, invalid.CompleteTracking(environment.Context, cache).Status);
         Assert.Equal(1, Payload<GachaEventStatistics>(new GachaLogController(new(environment.Context, cache)).CurrentEventStatistics()).PullsEnumerated);
         Assert.Contains(environment.Context.InvalidGachaUids, row => row.Uid == "100000001");
+    }
+
+    [Fact]
+    public void MizukiBecomesAStandardLossFromVersion55ForBothAvatarBanners()
+    {
+        DateTimeOffset release = new(2025, 3, 26, 6, 0, 0, TimeSpan.FromHours(8));
+        Assert.False(SpecializedGachaLogItems.IsAvatarStandardWishItem(10000109, release.AddSeconds(-1)));
+        foreach (GachaConfigType pool in new[] { GachaConfigType.ActivityAvatar, GachaConfigType.SpeicalActivityAvatar })
+        {
+            EntityGachaItem item = Item(10000109, pool);
+            item.Time = release;
+            Assert.True(SpecializedGachaLogItems.IsStandardWishItem(item));
+        }
+
+        Assert.False(SpecializedGachaLogItems.IsStandardWishItem(Item(10000109, GachaConfigType.ActivityWeapon)));
+    }
+
+    internal static async Task AssertScheduledRefreshAsync(MetadataDbContext metadata)
+    {
+        using ExportTestEnvironment environment = new(mysql: true);
+        await using ServiceProvider services = new ServiceCollection()
+            .AddSingleton(environment.Context)
+            .AddSingleton(metadata)
+            .AddMemoryCache()
+            .AddTransient<GachaLogStatisticsRefreshJob>()
+            .AddTransient<GachaLogStatisticsService>()
+            .AddTransient<GachaLogService>()
+            .BuildServiceProvider();
+        GachaLogService uploads = services.GetRequiredService<GachaLogService>();
+        const int Mizuki = 10000109;
+        const int Fischl = 10000031;
+        const int Aquila = 11501;
+        const int Favonius = 11401;
+        Assert.True(await metadata.KnownItems.AnyAsync(item => item.Id == Mizuki && item.Quality == 5));
+        Assert.True(await metadata.KnownItems.AnyAsync(item => item.Id == Aquila && item.Quality == 5));
+        int outfit = (int)await metadata.BeyondItems.Where(item => item.Locale == "CHS" && item.RankLevel == 5).Select(item => item.Id).FirstAsync();
+        int accessory = (int)await metadata.BeyondItems.Where(item => item.Locale == "CHS" && item.RankLevel == 4).Select(item => item.Id).FirstAsync();
+        List<SimpleGachaItem> items = [];
+        foreach (GachaConfigType pool in new[]
+        {
+            GachaConfigType.ActivityAvatar, GachaConfigType.ActivityWeapon, GachaConfigType.Standard,
+            GachaConfigType.ActivityCity, GachaConfigType.UGCStandard, GachaConfigType.UGCAvatarEventWish,
+        })
+        {
+            bool beyond = pool is GachaConfigType.UGCStandard or GachaConfigType.UGCAvatarEventWish;
+            int orange = beyond ? outfit : pool == GachaConfigType.ActivityWeapon ? Aquila : Mizuki;
+            int purple = beyond ? accessory : pool == GachaConfigType.ActivityWeapon ? Favonius : Fischl;
+            foreach (int id in new[] { orange, purple, orange })
+            {
+                items.Add(new()
+                {
+                    GachaType = pool,
+                    QueryType = pool,
+                    Time = DateTimeOffset.UtcNow.AddSeconds(items.Count - 30),
+                    Id = 9007199254750000L + items.Count,
+                    ItemId = id,
+                });
+            }
+        }
+
+        GachaLogSaveResult saved = await uploads.SaveGachaItemsAsync(1, "100000007", items);
+        Assert.Equal(GachaLogSaveResultKind.Ok, saved.Kind);
+        Assert.Equal(items.Count, saved.SaveCount);
+        Assert.Equal(items.Count, await environment.Context.GachaItems.CountAsync(item => item.IsTrusted));
+        await services.GetRequiredService<GachaLogStatisticsRefreshJob>().Execute(null!, default);
+        Assert.False(await environment.Context.InvalidGachaUids.AnyAsync(entry => entry.Uid == "100000007"));
+        environment.Context.ChangeTracker.Clear();
+        using MemoryCache fresh = new(new MemoryCacheOptions());
+        GachaLogController controller = new(new(environment.Context, fresh));
+        Assert.Equal(18, Payload<GachaEventStatistics>(controller.CurrentEventStatistics()).PullsEnumerated);
+        Assert.All(Distributions(controller), data =>
+        {
+            Assert.Equal(2, data.TotalValidPulls);
+            Assert.Equal(2, Assert.Single(data.Distribution).Pull);
+        });
     }
 
     private static void AssertSnapshots(bool mysql)

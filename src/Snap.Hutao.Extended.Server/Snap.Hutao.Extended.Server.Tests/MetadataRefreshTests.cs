@@ -108,6 +108,7 @@ public sealed class MetadataRefreshTests
             Assert.Equal(15, await database.Avatars.Select(x => x.Locale).Distinct().CountAsync());
             Assert.True(await database.KnownItems.AnyAsync());
             Assert.True(await database.GachaEvents.AnyAsync());
+            await GlobalWishStatisticsTests.AssertScheduledRefreshAsync(database);
             Assert.Empty(database.ChangeTracker.Entries());
             int writes = 0;
             database.SavedChanges += (_, e) => writes += e.EntitiesSavedCount;

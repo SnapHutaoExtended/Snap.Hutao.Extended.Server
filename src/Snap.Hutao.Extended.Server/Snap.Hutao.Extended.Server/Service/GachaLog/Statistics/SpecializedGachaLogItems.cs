@@ -27,41 +27,18 @@ public static class SpecializedGachaLogItems
     // 15502 阿莫斯之弓
     private static readonly DateTimeOffset MinAllowedTime31 = new(2022, 9, 28, 6, 0, 0, new(8, 0, 0));
     private static readonly DateTimeOffset MinAllowedTime36 = new(2023, 4, 12, 6, 0, 0, new(8, 0, 0));
+    private static readonly DateTimeOffset MinAllowedTime55 = new(2025, 3, 26, 6, 0, 0, new(8, 0, 0));
     private static readonly FrozenSet<int> DefiniteStandardAvatars = FrozenSet.ToFrozenSet([10000003, 10000016, 10000035, 10000041, 10000042]);
     private static readonly FrozenSet<int> DefiniteStandardWeapons = FrozenSet.ToFrozenSet([11501, 11502, 12501, 12502, 13502, 13505, 14501, 14502, 15501, 15502]);
 
     public static bool IsStandardWishItem(EntityGachaItem item)
     {
-        if (item.QueryType is GachaConfigType.ActivityAvatar)
+        return item.QueryType switch
         {
-            if (DefiniteStandardAvatars.Contains(item.ItemId))
-            {
-                return true;
-            }
-
-            if (item.ItemId is 10000069 && item.Time > MinAllowedTime31)
-            {
-                return true;
-            }
-
-            if (item.ItemId is 10000079 && item.Time > MinAllowedTime36)
-            {
-                return true;
-            }
-
-            return false;
-        }
-        else if (item.QueryType is GachaConfigType.ActivityWeapon)
-        {
-            if (DefiniteStandardWeapons.Contains(item.ItemId))
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        return true;
+            GachaConfigType.ActivityAvatar or GachaConfigType.SpeicalActivityAvatar => IsAvatarStandardWishItem(item),
+            GachaConfigType.ActivityWeapon => IsWeaponStandardWishItem(item),
+            _ => true,
+        };
     }
 
     public static bool IsAvatarStandardWishItem(EntityGachaItem item)
@@ -73,7 +50,8 @@ public static class SpecializedGachaLogItems
     {
         return DefiniteStandardAvatars.Contains(itemId)
             || (itemId is 10000069 && time > MinAllowedTime31)
-            || (itemId is 10000079 && time > MinAllowedTime36);
+            || (itemId is 10000079 && time > MinAllowedTime36)
+            || (itemId is 10000109 && time >= MinAllowedTime55);
     }
 
     public static bool IsWeaponStandardWishItem(EntityGachaItem item)
