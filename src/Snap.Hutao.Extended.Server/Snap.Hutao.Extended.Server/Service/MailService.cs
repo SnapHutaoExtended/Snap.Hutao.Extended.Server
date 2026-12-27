@@ -16,12 +16,16 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 {
     private readonly ILogger<MailService> logger;
     private readonly SmtpOptions smtpOptions;
+    private readonly ResendOptions resendOptions;
+    private readonly IHttpClientFactory httpClientFactory;
     private readonly string publicOrigin;
 
-    public MailService(AppOptions appOptions, ILogger<MailService> logger)
+    public MailService(AppOptions appOptions, ILogger<MailService> logger, IHttpClientFactory httpClientFactory)
     {
         this.logger = logger;
         smtpOptions = appOptions.Smtp;
+        resendOptions = appOptions.Resend;
+        this.httpClientFactory = httpClientFactory;
         publicOrigin = appOptions.PublicOrigin.TrimEnd('/');
     }
 
@@ -91,7 +95,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
             (_, true) => "找回 胡桃延续版通行证密码",
             _ => "Reset your Snap Hutao Extended Passport password",
         };
-        return SendMimeMailAsync(new()
+        return SendMailAsync(new()
         {
             Address = address,
             Subject = title,
@@ -550,7 +554,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
 
     private Task SendMailAsync(MailOptions options)
     {
-        return SendMimeMailAsync(options);
+        return SendMailAsync(options);
     }
 
     private string ResolveFromAddress()
@@ -573,8 +577,16 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         throw new InvalidOperationException("SMTP sender address is not configured. Set App:Smtp:EmailAddress.");
     }
 
-    private async Task SendMimeMailAsync(MailOptions options, CancellationToken cancellationToken = default)
+    private async Task SendMailAsync(MailOptions options, CancellationToken cancellationToken = default)
     {
+        string html = ComposeMailBody(options);
+        if (resendOptions.Enabled)
+        {
+            using HttpClient client = httpClientFactory.CreateClient(ResendMailTransport.HttpClientName);
+            await ResendMailTransport.SendAsync(client, resendOptions, options.Address, options.Subject, html, Guid.NewGuid().ToString("N"), cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         MimeMessage mimeMessage = new()
         {
             Subject = options.Subject,
@@ -588,7 +600,7 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
             },
             Body = new TextPart("html")
             {
-                Text = ComposeMailBody(options),
+                Text = html,
             },
         };
 
@@ -607,20 +619,5 @@ public sealed class MailService : IGachaExportMailer, IAccountRecoveryMailer, IW
         {
             logger.LogWarning("SMTP cleanup failed after message acceptance ({ExceptionType})", exception.GetType().Name);
         }
-    }
-
-    private sealed class MailData
-    {
-        [JsonPropertyName("from")]
-        public string From { get; set; } = default!;
-
-        [JsonPropertyName("to")]
-        public string To { get; set; } = default!;
-
-        [JsonPropertyName("subject")]
-        public string Subject { get; set; } = default!;
-
-        [JsonPropertyName("bodyHtml")]
-        public string BodyHtml { get; set; } = default!;
     }
 }

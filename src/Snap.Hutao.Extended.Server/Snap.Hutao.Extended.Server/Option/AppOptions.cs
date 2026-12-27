@@ -41,7 +41,9 @@ public sealed class AppOptions
 
     public FufuOptions Fufu { get; set; } = default!;
 
-    public SmtpOptions Smtp { get; set; } = default!;
+    public SmtpOptions Smtp { get; set; } = new();
+
+    public ResendOptions Resend { get; set; } = new();
 
     public GithubOptions Github { get; set; } = default!;
 

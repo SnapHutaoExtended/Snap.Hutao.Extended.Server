@@ -3,6 +3,7 @@
 **/.env
 **/.env.*
 **/mail.env
+**/resend.env
 **/.git
 **/.gitignore
 **/.project

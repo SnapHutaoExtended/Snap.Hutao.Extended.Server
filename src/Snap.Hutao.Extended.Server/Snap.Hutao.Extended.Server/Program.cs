@@ -202,6 +202,9 @@ public static class Program
 
         services.AddScoped<TurnstileSettingsService>();
         services.AddHttpClient<TurnstileService>();
+        services.AddHttpClient(ResendMailTransport.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+            .RedactLoggedHeaders(static _ => true);
 
         // Authentication
         services
