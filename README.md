@@ -1,14 +1,14 @@
 # Snap.Hutao.Extended.Server
 
-Cloud and Passport for Snap Hutao Unofficial Extended (HutaoUE) at https://hutao.dakang233.com. This project
-uses Snap.Hutao.Server revision d23117b6efbd1073a488f06144270134259c2a76 as
-its source baseline. Upstream attribution and license are preserved.
+This repository contains the source for the [Hutao Cloud](https://hutao.dakang233.com/) website and Passport service for Snap Hutao Unofficial Extended (HutaoUE). The [public API](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.API) provides client update information, resource redirects and wallpapers.
 
-See the [deployment examples](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Deployment/blob/main/deploy/README.md) for local setup. Supply your own host settings and credentials outside Git.
+[Source repositories](https://docs.hutao.dakang233.com/en/development/repositories) · [Windows client](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended) · [Desktop authorization guide](docs/desktop-authorization.md) · [Deployment examples](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Deployment/blob/main/deploy/README.md)
+
+This project builds on Snap.Hutao.Server revision `d23117b6efbd1073a488f06144270134259c2a76` and retains the upstream attribution and [license](LICENSE). Keep your deployment settings and credentials outside Git.
 
 ## Server metadata snapshots
 
-Set `App__MetadataSnapshotDirectory` to the directory containing `Genshin`. Use a complete snapshot with all 15 locales. Each locale needs `Meta.json`, every referenced avatar file and the tables read by `MetadataRefreshService`. Finish preparing the snapshot before swapping it into service.
+Set `App__MetadataSnapshotDirectory` to the root of a complete [Snap.Metadata](https://github.com/SnapHutaoExtended/Snap.Metadata) snapshot containing `Genshin` and all 15 locales. Each locale needs `Meta.json`, every referenced avatar file and the tables read by `MetadataRefreshService`. Finish preparing the snapshot before swapping it into service.
 
 Startup and daily refreshes use a single Quartz job. The job compares each locale with the database and writes changed rows only. A locale and its derived data commit together. Missing files, empty tables, invalid rows and persistent database errors roll back that locale and fail the job. Other locales can still refresh. Check the log for the number of changed rows and the duration. A second run with identical input should report zero changes.
 

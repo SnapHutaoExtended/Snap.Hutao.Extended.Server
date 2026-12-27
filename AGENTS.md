@@ -5,7 +5,7 @@
 ## 仓库概览
 - **项目类型**：ASP.NET MVC Web API，配合 Quartz 任务、EF Core、Redis、Sentry等组件。
 - **主要目标**：为胡桃客户端及相关服务提供后端 API，并通过 Docker 打包胡桃云 Next.js 网站。
-- **项目边界**：面向客户端的公共 API（补丁分发、静态资源、壁纸、Enka 代理等）已拆分到独立仓库 `Snap.Hutao.Extended.API`，本仓库不再包含该 Web 应用及其类库。
+- **项目边界**：面向客户端的公共 API（补丁分发、静态资源、壁纸、Enka 代理等）已拆分到独立仓库 [Snap.Hutao.Extended.API](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.API)，本仓库不再包含该 Web 应用及其类库。
 - **代码风格**：启用 StyleCop Analyzers，自带 `stylecop.json`；所有 C# 源文件都包含版权头部注释。
 
 ## 目录速览
