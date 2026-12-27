@@ -47,8 +47,7 @@ public sealed class GachaLogStatisticsService
             Map<int, int> idQualityMap = await GetIdQualityMapAsync();
             GachaEventBundle bundle = await GetCurrentGachaEventAsync();
 
-            // If the bundle is not complete, don't run the statistics
-            if (bundle is not { AvatarEvent1: { }, AvatarEvent2: { }, WeaponEvent: { } })
+            if (idQualityMap.Count == 0)
             {
                 return;
             }
@@ -57,6 +56,13 @@ public sealed class GachaLogStatisticsService
 
             await Task.Run(() => RunCore(tracker)).ConfigureAwait(false);
             GachaEventStatistics statistics = tracker.CompleteTracking(appDbContext, memoryCache);
+            if (statistics.Status == GachaEventStatisticsStatus.InvalidItemDetected)
+            {
+                // The first pass persisted the rejected UIDs. Publish only clean aggregates.
+                GachaLogStatisticsTracker clean = new(idQualityMap, bundle);
+                RunCore(clean);
+                clean.CompleteTracking(appDbContext, memoryCache);
+            }
         }
         finally
         {
@@ -67,38 +73,37 @@ public sealed class GachaLogStatisticsService
     private async Task<Map<int, int>> GetIdQualityMapAsync()
     {
         List<KnownItem> knownItems = await metadataDbContext.KnownItems.AsNoTracking().ToListAsync().ConfigureAwait(false);
-        return new(knownItems.ToDictionary(x => (int)x.Id, x => (int)x.Quality));
+        Map<int, int> qualities = new(knownItems.ToDictionary(x => (int)x.Id, x => (int)x.Quality));
+        var beyond = await metadataDbContext.BeyondItems.AsNoTracking()
+            .Where(item => item.Locale == "CHS")
+            .Select(item => new { item.Id, item.RankLevel })
+            .ToListAsync().ConfigureAwait(false);
+        foreach (var item in beyond)
+        {
+            qualities.TryAdd((int)item.Id, (int)item.RankLevel);
+        }
+
+        return qualities;
     }
 
     private async Task<GachaEventBundle> GetCurrentGachaEventAsync()
     {
-        DateTime now = DateTime.Now;
+        DateTime now = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8)).DateTime;
+        List<GachaEventInfo> events = await metadataDbContext.GachaEvents.AsNoTracking()
+            .Where(g => g.From <= now && g.To >= now)
+            .OrderByDescending(g => g.Locale == "CHS")
+            .ThenByDescending(g => g.From)
+            .ThenByDescending(g => g.Order)
+            .ThenBy(g => g.Locale)
+            .ToListAsync().ConfigureAwait(false);
 
-        GachaEventInfo? avatarEvent1 = await metadataDbContext.GachaEvents
-            .FirstOrDefaultAsync(g => g.From < now && g.To > now && g.Type == GachaConfigType.ActivityAvatar)
-            .ConfigureAwait(false);
-
-        GachaEventInfo? avatarEvent2 = await metadataDbContext.GachaEvents
-            .FirstOrDefaultAsync(g => g.From < now && g.To > now && g.Type == GachaConfigType.SpeicalActivityAvatar)
-            .ConfigureAwait(false);
-
-        GachaEventInfo? weaponEvent = await metadataDbContext.GachaEvents
-            .FirstOrDefaultAsync(g => g.From < now && g.To > now && g.Type == GachaConfigType.ActivityWeapon)
-            .ConfigureAwait(false);
-
-        GachaEventInfo? chronicled = await metadataDbContext.GachaEvents
-            .FirstOrDefaultAsync(g => g.From < now && g.To > now && g.Type == GachaConfigType.ActivityCity)
-            .ConfigureAwait(false);
-
-        GachaEventBundle bundle = new()
+        return new()
         {
-            AvatarEvent1 = avatarEvent1,
-            AvatarEvent2 = avatarEvent2,
-            WeaponEvent = weaponEvent,
-            Chronicled = chronicled,
+            AvatarEvent1 = events.FirstOrDefault(g => g.Type == GachaConfigType.ActivityAvatar),
+            AvatarEvent2 = events.FirstOrDefault(g => g.Type == GachaConfigType.SpeicalActivityAvatar),
+            WeaponEvent = events.FirstOrDefault(g => g.Type == GachaConfigType.ActivityWeapon),
+            Chronicled = events.FirstOrDefault(g => g.Type == GachaConfigType.ActivityCity),
         };
-
-        return bundle;
     }
 
     private void RunCore(GachaLogStatisticsTracker tracker)

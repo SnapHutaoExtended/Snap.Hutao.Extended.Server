@@ -32,16 +32,13 @@ public sealed class GachaLogStatisticsTracker
     private readonly Map<int, long> currentChronicledCounter = [];
 
     // pulls -> count
-    private readonly Map<int, long> avatarEventStar5Distribution = [];
-    private readonly Map<int, long> weaponEventStar5Distribution = [];
-    private readonly Map<int, long> standardStar5Distribution = [];
-    private readonly Map<int, long> chronicledStar5Distribution = [];
-
+    private readonly PityDistribution avatar = new(90);
+    private readonly PityDistribution weapon = new(80);
+    private readonly PityDistribution chronicled = new(90);
+    private readonly PityDistribution standard = new(90);
+    private readonly PityDistribution beyondStandard = new(90);
+    private readonly PityDistribution beyondEvent = new(90);
     private long totalMixedPullsCounter;
-    private long totalAvatarEventValidPullsCounter;
-    private long totalWeaponEventValidPullsCounter;
-    private long totalChronicledValidPullsCounter;
-    private long totalStandardValidPullsCounter;
 
     public GachaLogStatisticsTracker(Map<int, int> idQualityMap, GachaEventBundle bundle)
     {
@@ -68,59 +65,42 @@ public sealed class GachaLogStatisticsTracker
     /// <param name="gachaItems">祈愿记录</param>
     public void Track(List<EntityGachaItem> gachaItems)
     {
-        // Ignore items before first star5 item
-        bool avatarEventFirstStar5Found = false;
-        bool weaponEventFirstStar5Found = false;
-        bool chronicledStar5Found = false;
-        bool standardFirstStar5Found = false;
-
-        int currentAvatarEventCountToLastStar5 = 0;
-        int currentWeaponEventCountToLastStar5 = 0;
-        int currentChronicledCountToLastStar5 = 0;
-        int currentStandardCountToLastStar5 = 0;
+        avatar.StartHistory();
+        weapon.StartHistory();
+        chronicled.StartHistory();
+        standard.StartHistory();
+        beyondStandard.StartHistory();
+        beyondEvent.StartHistory();
 
         foreach (ref readonly EntityGachaItem item in CollectionsMarshal.AsSpan(gachaItems))
         {
             ++totalMixedPullsCounter;
-
-            switch (item.QueryType)
+            PityDistribution? pool = item.QueryType switch
             {
-                case GachaConfigType.ActivityAvatar:
-                    TrackForSpecficQueryTypeWish(
-                        item,
-                        ref avatarEventFirstStar5Found,
-                        ref currentAvatarEventCountToLastStar5,
-                        ref totalAvatarEventValidPullsCounter,
-                        avatarEventStar5Distribution,
-                        90);
-                    break;
-                case GachaConfigType.ActivityWeapon:
-                    TrackForSpecficQueryTypeWish(
-                        item,
-                        ref weaponEventFirstStar5Found,
-                        ref currentWeaponEventCountToLastStar5,
-                        ref totalWeaponEventValidPullsCounter,
-                        weaponEventStar5Distribution,
-                        80);
-                    break;
-                case GachaConfigType.ActivityCity:
-                    TrackForSpecficQueryTypeWish(
-                        item,
-                        ref chronicledStar5Found,
-                        ref currentChronicledCountToLastStar5,
-                        ref totalChronicledValidPullsCounter,
-                        chronicledStar5Distribution,
-                        90);
-                    break;
-                case GachaConfigType.Standard:
-                    TrackForSpecficQueryTypeWish(
-                        item,
-                        ref standardFirstStar5Found,
-                        ref currentStandardCountToLastStar5,
-                        ref totalStandardValidPullsCounter,
-                        standardStar5Distribution,
-                        90);
-                    break;
+                GachaConfigType.ActivityAvatar or GachaConfigType.SpeicalActivityAvatar => avatar,
+                GachaConfigType.ActivityWeapon => weapon,
+                GachaConfigType.ActivityCity => chronicled,
+                GachaConfigType.Standard => standard,
+                GachaConfigType.UGCStandard => beyondStandard,
+                GachaConfigType.UGCAvatarEventWish or GachaConfigType.UGCActivityAvatarMaleOne or GachaConfigType.UGCActivityAvatarMaleTwo
+                    or GachaConfigType.UGCActivityAvatarFemaleOne or GachaConfigType.UGCActivityAvatarFemaleTwo => beyondEvent,
+                _ => null,
+            };
+            if (pool is null)
+            {
+                continue;
+            }
+
+            idQualityMap.TryGetValue(item.ItemId, out int quality);
+            if (!pool.Track(quality))
+            {
+                invalidGachaUids.Add(Uid);
+            }
+
+            // An incomplete first interval still contains valid banner pulls.
+            if (quality is 3 or 4 or 5)
+            {
+                TryIncreaseCurrentWishItemCounter(item, quality);
             }
         }
     }
@@ -139,42 +119,6 @@ public sealed class GachaLogStatisticsTracker
             };
         }
 
-        // Avatar
-        GachaDistribution avatarEventDistribution = new()
-        {
-            TotalValidPulls = totalAvatarEventValidPullsCounter,
-            Distribution = avatarEventStar5Distribution.Select(kvp => new PullCount() { Pull = kvp.Key, Count = kvp.Value }).ToList(),
-        };
-
-        SaveStatistics(appDbContext, memoryCache, GachaStatistics.AvaterEventGachaDistribution, avatarEventDistribution);
-
-        // Weapon
-        GachaDistribution weaponEventDistribution = new()
-        {
-            TotalValidPulls = totalWeaponEventValidPullsCounter,
-            Distribution = weaponEventStar5Distribution.Select(kvp => new PullCount() { Pull = kvp.Key, Count = kvp.Value }).ToList(),
-        };
-
-        SaveStatistics(appDbContext, memoryCache, GachaStatistics.WeaponEventGachaDistribution, weaponEventDistribution);
-
-        // Chronicled
-        GachaDistribution chronicledDistribution = new()
-        {
-            TotalValidPulls = totalChronicledValidPullsCounter,
-            Distribution = chronicledStar5Distribution.Select(kvp => new PullCount() { Pull = kvp.Key, Count = kvp.Value }).ToList(),
-        };
-
-        SaveStatistics(appDbContext, memoryCache, GachaStatistics.ChronicledGachaDistribution, chronicledDistribution);
-
-        // Standard
-        GachaDistribution standardDistribution = new()
-        {
-            TotalValidPulls = totalStandardValidPullsCounter,
-            Distribution = standardStar5Distribution.Select(kvp => new PullCount() { Pull = kvp.Key, Count = kvp.Value }).ToList(),
-        };
-
-        SaveStatistics(appDbContext, memoryCache, GachaStatistics.StandardGachaDistribution, standardDistribution);
-
         GachaEventStatistics statistics = new()
         {
             Status = GachaEventStatisticsStatus.Ok,
@@ -185,31 +129,42 @@ public sealed class GachaLogStatisticsTracker
             PullsEnumerated = totalMixedPullsCounter,
         };
 
-        SaveStatistics(appDbContext, memoryCache, GachaStatistics.GachaEventStatistics, statistics);
-        return statistics;
-    }
-
-    private static void SaveStatistics<T>(AppDbContext appDbContext, IMemoryCache memoryCache, string name, T data)
-    {
-        GachaStatistics? statistics = appDbContext.GachaStatistics
-            .SingleOrDefault(s => s.Name == name);
-
-        if (statistics == null)
+        Dictionary<string, object> snapshots = new()
         {
-            statistics = GachaStatistics.CreateWithName(name);
-            appDbContext.GachaStatistics.Add(statistics);
+            [GachaStatistics.AvaterEventGachaDistribution] = avatar.Snapshot(),
+            [GachaStatistics.WeaponEventGachaDistribution] = weapon.Snapshot(),
+            [GachaStatistics.ChronicledGachaDistribution] = chronicled.Snapshot(),
+            [GachaStatistics.StandardGachaDistribution] = standard.Snapshot(),
+            [GachaStatistics.BeyondStandardGachaDistribution] = beyondStandard.Snapshot(),
+            [GachaStatistics.BeyondEventGachaDistribution] = beyondEvent.Snapshot(),
+            [GachaStatistics.GachaEventStatistics] = statistics,
+        };
+
+        Dictionary<string, GachaStatistics> existing = appDbContext.GachaStatistics.ToDictionary(s => s.Name);
+        foreach ((string name, object data) in snapshots)
+        {
+            if (!existing.TryGetValue(name, out GachaStatistics? row))
+            {
+                row = GachaStatistics.CreateWithName(name);
+                appDbContext.GachaStatistics.Add(row);
+            }
+
+            row.Data = JsonSerializer.Serialize(data);
         }
 
-        memoryCache.Set(name, data);
-        statistics.Data = JsonSerializer.Serialize(data);
-
         appDbContext.SaveChanges();
+        foreach ((string name, object data) in snapshots)
+        {
+            memoryCache.Set(name, data);
+        }
+
+        return statistics;
     }
 
     private static bool ImpossiblePresence(FrozenSet<int> upStar5Items, EntityGachaItem item, int quality)
     {
         // TODO: Handle quality 4
-        if (quality is not 5)
+        if (quality is not 5 || upStar5Items.Count == 0)
         {
             return false;
         }
@@ -225,50 +180,6 @@ public sealed class GachaLogStatisticsTracker
         }
 
         return true;
-    }
-
-    private void TrackForSpecficQueryTypeWish(EntityGachaItem item, ref bool star5Found, ref int lastStar5Counter, ref long totalPullsCounter, Map<int, long> distribution, int pullMaxThreshold)
-    {
-        switch (idQualityMap[item.ItemId])
-        {
-            case 3:
-                if (star5Found)
-                {
-                    ++lastStar5Counter;
-                    ++totalPullsCounter;
-                    TryIncreaseCurrentWishItemCounter(item, 3);
-                }
-
-                break;
-            case 4:
-                if (star5Found)
-                {
-                    ++lastStar5Counter;
-                    ++totalPullsCounter;
-                    TryIncreaseCurrentWishItemCounter(item, 4);
-                }
-
-                break;
-            case 5:
-                if (star5Found)
-                {
-                    ++lastStar5Counter;
-                    ++totalPullsCounter;
-                    TryIncreaseCurrentWishItemCounter(item, 5);
-
-                    if (lastStar5Counter > pullMaxThreshold)
-                    {
-                        invalidGachaUids.Add(Uid);
-                    }
-
-                    distribution.IncreaseOne(lastStar5Counter);
-
-                    lastStar5Counter = 0; // reset
-                }
-
-                star5Found = true;
-                break;
-        }
     }
 
     private void TryIncreaseCurrentWishItemCounter(EntityGachaItem item, int quality)

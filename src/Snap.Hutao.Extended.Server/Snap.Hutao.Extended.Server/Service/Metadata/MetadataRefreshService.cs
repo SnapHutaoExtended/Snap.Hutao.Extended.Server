@@ -530,8 +530,8 @@ public sealed class MetadataRefreshService
                     Name = e.Name,
                     Locale = loc,
                     Order = (uint)e.Order,
-                    From = DateTime.Parse(e.From),
-                    To = DateTime.Parse(e.To),
+                    From = DateTimeOffset.Parse(e.From, System.Globalization.CultureInfo.InvariantCulture).ToOffset(TimeSpan.FromHours(8)).DateTime,
+                    To = DateTimeOffset.Parse(e.To, System.Globalization.CultureInfo.InvariantCulture).ToOffset(TimeSpan.FromHours(8)).DateTime,
                     UpOrangeList = e.UpOrangeList.GetRawText(),
                     Type = (GachaConfigType)e.Type,
                 }).ToList();

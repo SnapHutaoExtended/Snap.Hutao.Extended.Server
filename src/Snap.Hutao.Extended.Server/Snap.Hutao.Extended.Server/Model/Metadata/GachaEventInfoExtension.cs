@@ -17,11 +17,7 @@ public static class GachaEventInfoExtension
 
     public static bool ItemInThisEvent(this GachaEventInfo info, EntityGachaItem item)
     {
-        if (item.GachaType == info.Type && item.Time >= info.From && item.Time <= info.To)
-        {
-            return true;
-        }
-
-        return false;
+        DateTime time = item.Time.ToOffset(TimeSpan.FromHours(8)).DateTime;
+        return item.GachaType == info.Type && time >= info.From && time <= info.To;
     }
 }

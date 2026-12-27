@@ -158,9 +158,9 @@ public class GachaLogController : ControllerBase
     }
 
     private IActionResult GetGachaLogStatistics<T>(string name)
-        where T : class
+        where T : class, new()
     {
-        T? data = gachaLogService.GetGachaLogStatistics<T>(name);
-        return Response<T>.Success("获取祈愿统计数据成功", data!);
+        T data = gachaLogService.GetGachaLogStatistics<T>(name) ?? new();
+        return Response<T>.Success("获取祈愿统计数据成功", data);
     }
 }

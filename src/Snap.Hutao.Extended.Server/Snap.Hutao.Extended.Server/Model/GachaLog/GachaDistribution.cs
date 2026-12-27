@@ -7,5 +7,5 @@ public sealed class GachaDistribution
 {
     public long TotalValidPulls { get; set; }
 
-    public List<PullCount> Distribution { get; set; } = default!;
+    public List<PullCount> Distribution { get; set; } = [];
 }
