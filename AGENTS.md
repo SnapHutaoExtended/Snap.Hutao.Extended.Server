@@ -1,41 +1,41 @@
-# Snap.Hutao.Server – Agent Handbook
+# Snap.Hutao.Extended.Server – Agent Handbook
 
-欢迎来到 Snap.Hutao.Server 仓库。本指南面向未来的 AI Agent，帮助快速了解项目背景、目录结构、开发流程以及常见注意事项。
+欢迎来到 Snap.Hutao.Extended.Server 仓库。本指南面向未来的 AI Agent，帮助快速了解项目背景、目录结构、开发流程以及常见注意事项。
 
 ## 仓库概览
 - **项目类型**：ASP.NET MVC Web API，配合 Quartz 任务、EF Core、Redis、Sentry等组件。
 - **主要目标**：为胡桃客户端及相关服务提供后端 API，并通过 Docker 打包胡桃云 Next.js 网站。
-- **项目边界**：面向客户端的公共 API（补丁分发、静态资源、壁纸、Enka 代理等）已拆分到独立仓库 `Snap.Hutao.API`，本仓库不再包含该 Web 应用及其类库。
+- **项目边界**：面向客户端的公共 API（补丁分发、静态资源、壁纸、Enka 代理等）已拆分到独立仓库 `Snap.Hutao.Extended.API`，本仓库不再包含该 Web 应用及其类库。
 - **代码风格**：启用 StyleCop Analyzers，自带 `stylecop.json`；所有 C# 源文件都包含版权头部注释。
 
 ## 目录速览
 ```
 / (仓库根目录)
 ├── src/                 解决方案与部署脚本
-│   └── Snap.Hutao.Server/
-│       ├── Snap.Hutao.Server.sln  主解决方案
-│       ├── Dockerfile, docker-compose.yml, run.sh 等部署资产
-│       ├── Snap.Hutao.Server/     Web API 项目
-│       └── Snap.Hutao.Server.Tests/  xUnit 测试
+│   └── Snap.Hutao.Extended.Server/
+│       ├── Snap.Hutao.Extended.Server.sln  主解决方案
+│       ├── docker-compose.yml、run.sh 等部署资产
+│       ├── Snap.Hutao.Extended.Server/     Web API 项目及 Dockerfile
+│       └── Snap.Hutao.Extended.Server.Tests/  xUnit 测试
 ├── README.md
 └── LICENSE
 ```
 进入子目录前，请先检查是否存在额外的 `AGENTS.md`，遵循就近原则：越靠近文件的说明优先级越高。
 
 ## 配置
-- 所有设置通过 `.env` 传递，模板为 `src/Snap.Hutao.Server/.env.example`，本地文件为同目录的 `.env`（已忽略，禁止提交）。
+- 所有设置通过 `.env` 传递，模板为 `src/Snap.Hutao.Extended.Server/.env.example`，本地文件为同目录的 `.env`（已忽略，禁止提交）。
 - 键名使用 ASP.NET Core 环境变量格式：`ConnectionStrings__PrimaryMysql8`、`App__JwtRaw`、`App__Smtp__Password`，嵌套配置用双下划线。
 - `Core/DotEnvConfiguration` 会在启动时自动向当前目录和程序目录逐级查找 `.env`；真实环境变量优先于 `.env`。
 - 本仓库额外保留 `MetadataRefreshJob`、`FufuUidBanRefreshJob` 等分叉任务，修改 `Program.cs` 时不要遗漏其注册与调度。
 
 ## 项目结构与开发
 
-- 应用与测试项目当前均面向 `net11.0`，MySQL 使用 Microting 维护的 Pomelo 分支；部署镜像和 SDK 版本见 `src/Snap.Hutao.Server/Dockerfile`。不要为了本地环境擅自更改目标框架或语言版本。
+- 应用与测试项目当前均面向 `net11.0`，MySQL 使用 Microting 维护的 Pomelo 分支；部署镜像和 SDK 版本见 `src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server/Dockerfile`。不要为了本地环境擅自更改目标框架或语言版本。
 - Microting 11 的迁移锁名称包含数据库名；MySQL 数据库名超过 45 个字符时可能超出锁名称的 64 字符限制，导致自动迁移失败。
-- 应用入口、依赖注入、认证、Swagger 和中间件配置在 `Snap.Hutao.Server/Program.cs`；共享命名空间在 `GlobalUsing.cs`。
+- 应用入口、依赖注入、认证、Swagger 和中间件配置在 `Snap.Hutao.Extended.Server/Program.cs`；共享命名空间在 `GlobalUsing.cs`。
 - 接口位于 `Controller/`，业务逻辑位于 `Service/`，数据库上下文和实体位于 `Model/`，配置类型位于 `Option/`，定时任务位于 `Job/`，静态页面位于 `wwwroot/`。公共基础设施和扩展分别位于 `Core/`、`Extension/`。
-- 从仓库根目录依次运行 `dotnet restore src/Snap.Hutao.Server/Snap.Hutao.Server.sln`、`dotnet build src/Snap.Hutao.Server/Snap.Hutao.Server.sln -c Debug` 和 `dotnet test src/Snap.Hutao.Server/Snap.Hutao.Server.Tests/Snap.Hutao.Server.Tests.csproj`。针对变更补充或更新测试；完整应用启动和集成测试需要隔离的外部服务及配置，禁止使用生产凭据或数据库。
-- 代码风格以 `src/Snap.Hutao.Server/.editorconfig`、项目中的 `stylecop.json` 和周边代码为准。C# 文件使用 CRLF；不要改变无关文件的换行或编码。
+- 从仓库根目录依次运行 `dotnet restore src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server.sln`、`dotnet build src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server.sln -c Debug` 和 `dotnet test src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server.Tests/Snap.Hutao.Extended.Server.Tests.csproj`。针对变更补充或更新测试；完整应用启动和集成测试需要隔离的外部服务及配置，禁止使用生产凭据或数据库。
+- 代码风格以 `src/Snap.Hutao.Extended.Server/.editorconfig`、项目中的 `stylecop.json` 和周边代码为准。C# 文件使用 CRLF；不要改变无关文件的换行或编码。
 
 ## C# 约定
 
@@ -68,7 +68,7 @@
 
 ## 胡桃云网站与会话
 
-- 前端位于 `src/Snap.Hutao.Server/frontend`，使用 Next.js 静态导出与 shadcn/ui。浏览器首选语言以 `zh-` 开头（包括 `zh-TW`）时使用当前简体中文目录，否则使用英语；用户手动切换语言后优先使用并保存 `hutao-locale` 浏览器偏好，没有手动偏好时跟随浏览器语言变化。不使用语言前缀 URI。旧语言前缀路径兼容跳转到无前缀页面，旧 HTML 书签由 ASP.NET 跳转。Docker 构建复制完整 `out`，包括客户端导航数据。
+- 前端位于 `src/Snap.Hutao.Extended.Server/frontend`，使用 Next.js 静态导出与 shadcn/ui。浏览器首选语言以 `zh-` 开头（包括 `zh-TW`）时使用当前简体中文目录，否则使用英语；用户手动切换语言后优先使用并保存 `hutao-locale` 浏览器偏好，没有手动偏好时跟随浏览器语言变化。不使用语言前缀 URI。旧语言前缀路径兼容跳转到无前缀页面，旧 HTML 书签由 ASP.NET 跳转。Docker 构建复制完整 `out`，包括客户端导航数据。
 - `/api/web` 使用同源浏览器 Cookie 与 Redis 会话，支持胡桃通行证密码和已绑定的 GitHub 登录。GitHub 复用既有回调，网页状态包含一次性校验、PKCE 和浏览器关联 Cookie。桌面应用继续使用 Bearer。
 - 写操作验证 `X-Hutao-CSRF`，登录后重新获取表单令牌。账号由服务端会话确定。Cookie 会话有效期 8 小时，退出后立即撤销。UA 维护权限在每次请求时重新检查。
 - 新增界面文案时保持 `messages/zh-CN.json` 与 `messages/en.json` 的键与 ICU 参数一致。运行翻译校验、lint、类型检查、静态构建与 `browser/portal.cjs`。HTTPS 和 Redis 配置见 README。
@@ -92,7 +92,7 @@
 - 维护者在 `/account/maintenance/desktop-applications/` 登记和停用应用。个人中心可撤销当前账号的应用授权。第三方凭据使用独立授权记录，每次访问检查账号凭据状态、授权状态和应用状态。撤销后拒绝后续换码、续期和访问。相关日志和 Sentry 不得包含凭据及祈愿正文。
 - 回滚应用版本并保留第三方祈愿备份时，让能访问两处备份的实例处理 `GET /GachaLog/Delete` 和 `POST /GachaLog/Upload`，否则在入口对这两个接口返回 HTTP 503。若要回滚数据库迁移后再从快照恢复，在拍摄快照前停止相关写入并等待在途请求结束，恢复完成后才放开写入。细节见 [接入文档](docs/desktop-authorization.md#回滚)。
 - 原 Client ID 的扩权申请在登记申请表用 `TargetClientId` 标识，`ApplicationId` 仅用于原登记与所有权关联。停用应用与关闭其待审扩权申请在同一事务内完成。OAuth 删除保留共享统计排除标记。OAuth 文件导出限制为每次 25,000 条、每实例并发两份，超限可分页读取。批准只增加应用可申请的权限，用户须重新授权。混合版本期间不要开放扩权审批。保留扩权申请回滚时，开发者与维护者的停用入口均须留在能关闭待审申请的实例上，否则暂返 503。若还要降级扩权迁移，先暂停这两个入口并等在途停用请求结束，降级成功后再切到旧版恢复。恢复步骤见接入文档。
-- 授权范围为 `identity`、`gacha.read`、`gacha.upload` 和 `gacha.delete`。OAuth 导出复用 UIGF 服务，上传资格查询使用上传权限；删除需要独立删除权限及有效权益，按当前通行证和单个 UID 清理两种来源，继续校验归属和上传权益。第三方上传使用 `desktop_gacha_items`，按通行证、UID 与记录 ID 隔离。同一通行证的备份读取合并来源并优先选择旧客户端记录。共享统计和旧客户端上传游标独立于第三方备份。修改协议时同步 [接入文档](docs/desktop-authorization.md) 和 `samples/DesktopAuthorization`。设置隔离 MySQL 与 Redis 运行 `DesktopAuthorizationLimitsAccessAndRevokesCredentialsImmediately`，构建静态站点后可用 `node portal.cjs --desktop-auth` 验证浏览器交互。
+- 授权范围为 `identity`、`gacha.read`、`gacha.upload` 和 `gacha.delete`。OAuth 导出复用 UIGF 服务，上传资格查询使用上传权限；删除需要独立删除权限及有效权益，按当前通行证和单个 UID 清理两种来源，继续校验归属和上传权益。第三方上传使用 `desktop_gacha_items`，按通行证、UID 与记录 ID 隔离。同一通行证的备份读取合并来源并优先选择旧客户端记录。共享统计和旧客户端上传游标独立于第三方备份。修改协议时同步 [接入文档](docs/desktop-authorization.md) 和 `samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization`。设置隔离 MySQL 与 Redis 运行 `DesktopAuthorizationLimitsAccessAndRevokesCredentialsImmediately`，构建静态站点后可用 `node portal.cjs --desktop-auth` 验证浏览器交互。
 
 ## 云端祈愿记录网页查看与导出
 
@@ -116,10 +116,10 @@
 
 ### 验证方式
 
-- 运行 `dotnet test src/Snap.Hutao.Server/Snap.Hutao.Server.Tests/Snap.Hutao.Server.Tests.csproj`，默认执行 SQLite、HTTP 与服务测试。
+- 运行 `dotnet test src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server.Tests/Snap.Hutao.Extended.Server.Tests.csproj`，默认执行 SQLite、HTTP 与服务测试。
 - 设置 `HUTAO_EXPORT_TEST_REDIS` 为隔离 Redis 的连接配置，`HUTAO_EXPORT_TEST_MYSQL` 为隔离 MySQL 8 的连接字符串后执行同一命令；测试会创建并删除唯一的 `hutao_export_test_` 数据库，不得提供生产数据库服务。未设置对应变量时，集成测试显式跳过。
 - 在 WSL 中运行临时 Docker 服务时，保持前台 WSL 进程直到测试结束，避免发行版空闲退出导致容器被停止。MySQL 初始化阶段的 Unix socket 可以提前响应，应使用 `mysqladmin ping -h 127.0.0.1 --protocol=tcp` 确认正式 TCP 服务就绪。
-- 可额外传入 `-p:HutaoClientSourceRoot=<Snap.Hutao 客户端 src/Snap.Hutao/Snap.Hutao 的绝对路径>`，使用 .NET 11 SDK 的 C# 14 编译客户端原始 JSON 模型、转换器、版本分发及导入逻辑，运行实际客户端代码的兼容测试。仅 UI 元数据、生成构造函数、调度和仓库 IO 使用测试适配器，不修改客户端仓库。
+- 可额外传入 `-p:HutaoClientSourceRoot=<原版 Snap.Hutao 客户端 src/Snap.Hutao/Snap.Hutao 的绝对路径>`。此选项适用于与 `ClientCompatibility.props` 及测试适配器匹配的原版客户端源码，使用 .NET 11 SDK 的 C# 14 编译原始 JSON 模型、转换器、版本分发及导入逻辑。测试适配器负责 UI 元数据、生成构造函数、调度和仓库 IO。原版源码中存在 `Web/Hutao/GachaLog/GachaItem.cs` 时，测试会一并编译该云端记录类型。Extended 客户端的 UIGF4/UIGF42 模型、解析服务及通知依赖需要单独的联编配置和适配器。
 - 先构建 `frontend`，再在测试项目的 `browser` 目录执行 `npm ci`、`npx playwright install chromium` 和 `npm test`。测试模拟本站 API 和 Turnstile，截图写入 `output/playwright`。
 - 可设置 `HUTAO_PORTAL_TEST_OUT` 指向容器镜像导出的 `/app/wwwroot` 内容。在 Windows 上验证客户端导航时使用该目录，Next 静态导出在 Windows 上可能将原本以点分隔的导航文件名写成目录。
 - 上线前通过隔离的 HTTPS 环境验证 GitHub、Turnstile、邮件审批和导出文件的胡桃客户端重新导入。

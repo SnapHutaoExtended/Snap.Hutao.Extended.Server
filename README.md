@@ -14,13 +14,13 @@ Set `App__MetadataSnapshotDirectory` to the directory containing `Genshin`. Use 
 
 Startup and daily refreshes use a single Quartz job. The job compares each locale with the database and writes changed rows only. A locale and its derived data commit together. Missing files, empty tables, invalid rows and persistent database errors roll back that locale and fail the job. Other locales can still refresh. Check the log for the number of changed rows and the duration. A second run with identical input should report zero changes.
 
-To run the full snapshot test, point `HUTAO_EXPORT_TEST_MYSQL` at an isolated MySQL 8.4 instance and `HUTAO_METADATA_TEST_SNAPSHOT` at a separate snapshot copy. Run `dotnet test src/Snap.Hutao.Server/Snap.Hutao.Server.Tests --filter FullyQualifiedName~MetadataRefreshTests`. The test creates and drops its own randomly named database.
+To run the full snapshot test, point `HUTAO_EXPORT_TEST_MYSQL` at an isolated MySQL 8.4 instance and `HUTAO_METADATA_TEST_SNAPSHOT` at a separate snapshot copy. Run `dotnet test src/Snap.Hutao.Extended.Server/Snap.Hutao.Extended.Server.Tests --filter FullyQualifiedName~MetadataRefreshTests`. The test creates and drops its own randomly named database.
 
 ## Upstream documentation
-# Snap.Hutao.Server
+# Snap.Hutao.Extended.Server
 胡桃的服务端
 
-> 面向客户端的公共 API（补丁分发、静态资源跳转、壁纸、Enka 代理等）已拆分到独立仓库 `Snap.Hutao.API`。本仓库只保留主服务端与胡桃云网站。
+> 面向客户端的公共 API（补丁分发、静态资源跳转、壁纸、Enka 代理等）已拆分到独立仓库 `Snap.Hutao.Extended.API`。本仓库只保留主服务端与胡桃云网站。
 
 ## 部署
 
@@ -30,10 +30,10 @@ To run the full snapshot test, point `HUTAO_EXPORT_TEST_MYSQL` at an isolated My
 ## 胡桃云网站部署
 
 - Extended 将门户的 HTML、路由数据和业务 API 保留在 ASP.NET，入口为 [胡桃云](https://hutao.dakang233.com/)。图片、样式、脚本和祈愿元数据由 [R2](https://static-hutao.dakang233.com/static/size.json) 提供。[文档](https://docs.hutao.dakang233.com/) 由 GitHub Pages 发布。
-- 在 `src/Snap.Hutao.Server` 执行 `docker build -f Snap.Hutao.Server/Dockerfile --target public-assets --output type=local,dest=../portal-assets .`。将结果按相对路径上传到 R2。随后用同一份构建缓存生成 `final` 镜像。切换前要核对入口 HTML 引用的每一个脚本和样式都已上传。保留上一版的带哈希文件，支持已打开的页面。
+- 在 `src/Snap.Hutao.Extended.Server` 执行 `docker build -f Snap.Hutao.Extended.Server/Dockerfile --target public-assets --output type=local,dest=../portal-assets .`。将结果按相对路径上传到 R2。随后用同一份构建缓存生成 `final` 镜像。切换前要核对入口 HTML 引用的每一个脚本和样式都已上传。保留上一版的带哈希文件，支持已打开的页面。
 - 在开发机使用 `npm run dev`。在浏览器离线测试前，用 `PORTAL_LOCAL_FIXTURES=1` 构建本地测试版本。部署前清除此变量，重新构建。生产使用 [Extended 的部署配置](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Deployment/tree/main/deploy)，`App__MetadataSnapshotDirectory` 指向只读的内部数据快照，供统计和数据刷新服务使用。
 - Compose 通过 `.env` 注入运行时配置，Data Protection 密钥保存在 `hutao-web-keys` 卷。Docker 构建会排除本地 `appsettings*.json` 和 `.env*`。自管部署可通过 `App__WebPortal__DataProtectionKeyPath` 指定持久化密钥目录。多个实例共享密钥与 Redis。
-- 从 [`.env.example`](src/Snap.Hutao.Server/.env.example) 创建部署目录中的 `.env`，仅授权部署账户读取。ASP.NET Core 通过默认配置提供程序读取容器环境变量。JSON 配置层级用双下划线连接，例如 `ConnectionStrings__PrimaryMysql8`，数组从 `0` 开始编号，例如 `App__ClientUserAgentAdmin__TrustedProxies__0`。升级使用本地 `appsettings.json` 的旧部署前，请迁移所需配置并保留现有环境变量的覆盖值。
+- 从 [`.env.example`](src/Snap.Hutao.Extended.Server/.env.example) 创建部署目录中的 `.env`，仅授权部署账户读取。ASP.NET Core 通过默认配置提供程序读取容器环境变量。JSON 配置层级用双下划线连接，例如 `ConnectionStrings__PrimaryMysql8`，数组从 `0` 开始编号，例如 `App__ClientUserAgentAdmin__TrustedProxies__0`。升级使用本地 `appsettings.json` 的旧部署前，请迁移所需配置并保留现有环境变量的覆盖值。
 - 修改 `.env` 后，执行 `docker compose config --quiet` 验证语法，再执行 `docker compose up -d --no-deps --no-build --force-recreate homa-server` 使配置生效。含有美元符号、反斜杠或换行的值请按 Compose 的 `env_file` 语法引用，并检查实际解析结果，避免把配置值写入日志。
 - 网站要求 HTTPS。由反向代理终止 TLS 时，以 `App__WebPortal__TrustedProxies__0` 等配置入口 IP 或 CIDR，入口覆盖 `X-Forwarded-Proto` 和 `X-Real-IP`。GitHub 网页登录复用同一站点的 `/OAuth/Callback/GitHub` 回调。
 - 已审核的第三方桌面应用可通过系统浏览器登录，在本机接收一次性授权码，并按用户授权同步祈愿记录。接入、部署和可运行示例见 [桌面授权接入文档](docs/desktop-authorization.md)。
@@ -44,7 +44,7 @@ To run the full snapshot test, point `HUTAO_EXPORT_TEST_MYSQL` at an isolated My
 
 ## 网页开发与测试
 
-- 在 `src/Snap.Hutao.Server/frontend` 执行 `npm ci`、`npm run translations`、`npm run lint`、`npm run typecheck` 和 `npm run build`。中英文文案保存在 `messages`，仓库根目录提供 `crowdin.yml`。
+- 在 `src/Snap.Hutao.Extended.Server/frontend` 执行 `npm ci`、`npm run translations`、`npm run lint`、`npm run typecheck` 和 `npm run build`。中英文文案保存在 `messages`，仓库根目录提供 `crowdin.yml`。
 - 前端构建后，在测试项目的 `browser` 目录执行 `npm ci`、`npx playwright install chromium` 和 `npm test`。测试在 Chromium 中运行并模拟网站 API 与 Turnstile，截图保存到 `output/playwright`。
 - 发布前在隔离 HTTPS 站点，用测试 GitHub App、Turnstile 和邮件配置完成网页注册、登录、个人中心、找回密码、许可申请、兑换、导出以及胡桃客户端重新导入。
 

@@ -87,11 +87,11 @@
 
 ```powershell
 $hutaoClientId = '替换为维护者发放的客户端 ID'
-dotnet run --project samples/DesktopAuthorization -- https://hutao.example $hutaoClientId sign-in
-dotnet run --project samples/DesktopAuthorization -- https://hutao.example $hutaoClientId me
-dotnet run --project samples/DesktopAuthorization -- https://hutao.example $hutaoClientId entries
-dotnet run --project samples/DesktopAuthorization -- https://hutao.example $hutaoClientId read 100000003
-dotnet run --project samples/DesktopAuthorization -- https://hutao.example $hutaoClientId upload wishes.json
+dotnet run --project samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization -- https://hutao.example $hutaoClientId sign-in
+dotnet run --project samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization -- https://hutao.example $hutaoClientId me
+dotnet run --project samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization -- https://hutao.example $hutaoClientId entries
+dotnet run --project samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization -- https://hutao.example $hutaoClientId read 100000003
+dotnet run --project samples/Snap.Hutao.Extended.Server.Samples.DesktopAuthorization -- https://hutao.example $hutaoClientId upload wishes.json
 ```
 
 `upload-status` 查询上传资格，`export <uid>` 将 UIGF 文件内容写入标准输出。普通 `sign-in` 不申请删除权限；在应用获批后，使用 `sign-in --allow-delete` 重新授权，再用 `delete <uid>` 删除隔离测试账号指定 UID 的整份备份。请勿用生产档案试运行删除命令。

@@ -1,0 +1,6 @@
+{
+  "name": "snap-hutao-extended-server-browser-tests",
+  "private": true,
+  "scripts": { "test": "node wish-progress.cjs && node portal.cjs", "test:wish-progress": "node wish-progress.cjs" },
+  "devDependencies": { "playwright": "1.65.1" }
+}

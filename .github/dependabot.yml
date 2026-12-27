@@ -6,7 +6,7 @@
 version: 2
 updates:
   - package-ecosystem: "nuget"
-    directory: "/src/Snap.Hutao.Server"
+    directory: "/src/Snap.Hutao.Extended.Server"
     target-branch: "main"
     schedule:
       interval: "weekly"
