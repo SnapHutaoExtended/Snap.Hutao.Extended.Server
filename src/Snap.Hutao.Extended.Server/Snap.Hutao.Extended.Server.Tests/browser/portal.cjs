@@ -731,6 +731,91 @@ async function fillLicenseApplication(page) {
   }
 }
 
+async function checkClientAnnouncements(browser, local, errors) {
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 980 } });
+  const member = await browser.newPage({ locale: 'en-US' });
+  const endpoint = '/api/web/maintenance/announcements';
+  const url = local + '/account/maintenance/announcements/';
+  let current;
+  let revision = Math.floor(Date.now() / 1000);
+  let writes = 0;
+  for (const tab of [page, member]) {
+    tab.setDefaultTimeout(12000);
+    tab.on('pageerror', failure => errors.push(failure.message));
+  }
+  try {
+    await member.context().addCookies([{ name: 'fixture', value: 'user', url: local }]);
+    await member.goto(url);
+    await member.getByText('Your account does not have access.').first().waitFor();
+    assert.equal(await member.locator('#announcement-title').count(), 0);
+    await page.context().addCookies([{ name: 'fixture', value: 'admin', url: local }]);
+    await page.route('**' + endpoint + '**', async route => {
+      const request = route.request();
+      if (request.method() === 'GET') return route.fulfill({ json: { items: current ? [current] : [], hasNext: false } });
+      assert.equal(request.headers()['x-hutao-csrf'], 'fixture-csrf');
+      const target = new URL(request.url());
+      if (target.pathname === endpoint + '/preview') return route.fulfill({ json: { ...request.postDataJSON(), id: 0 } });
+      if (current) assert.equal(target.searchParams.get('revision'), String(current.revision));
+      writes++;
+      if (target.pathname.endsWith('/withdraw')) {
+        current = { ...current, withdrawn: true, revision: ++revision };
+        return route.fulfill({ status: 204 });
+      }
+      assert.equal(request.method(), current ? 'PUT' : 'POST');
+      current = { ...request.postDataJSON(), withdrawn: false, expired: false, revision: ++revision, id: 7 };
+      return route.fulfill({ json: current });
+    });
+    await page.route('**/api/web/maintenance/crash-summaries', route => route.fulfill({
+      json: { date: '2026-12-27', counts: [{ version: '2.1.10', windows: 11, category: 3, count: 9 }] },
+    }));
+    const button = name => page.getByRole('button', { name, exact: true });
+    await page.goto(local + '/account/');
+    await page.getByRole('link', { name: 'Announcements', exact: true }).click();
+    await page.getByText('No announcements yet.').waitFor();
+    await page.locator('#announcement-title').fill('Scheduled maintenance');
+    await page.locator('#announcement-content').fill('A short downtime is planned.\nUpdates will appear here.');
+    await page.locator('#announcement-link').fill('https://example.com/status');
+    await page.locator('#announcement-version').fill('2.1.10');
+    await page.locator('#announcement-severity').click();
+    await page.getByRole('option', { name: 'Warning' }).click();
+    await button('Preview').click();
+    await button('Publish').waitFor();
+    assert.equal(writes, 0);
+    await page.locator('#announcement-title').fill('Service maintenance');
+    assert.equal(await button('Publish').count(), 0);
+    await button('Preview').click();
+    await button('Publish').click();
+    await button('Edit announcement').click();
+    assert.equal(current.severity, 2);
+    await page.locator('#announcement-title').fill('Service restored');
+    await button('Preview').click();
+    await button('Publish changes').click();
+    await page.getByRole('article').getByText('Service restored').waitFor();
+    await page.screenshot({ path: path.join(artifacts, 'announcements.png'), fullPage: true });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await button('Withdraw').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
+    assert.equal(writes, 2);
+    await button('Withdraw').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Withdraw', exact: true }).click();
+    await page.getByRole('article').getByText(/^Withdrawn/).waitFor();
+    assert.equal(writes, 3);
+    assert.equal(current.withdrawn, true);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await button('Edit announcement').click();
+    await button('Preview').click();
+    await button('Republish').click();
+    await page.getByRole('article').getByText(/^Published/).waitFor();
+    assert.equal(writes, 4);
+    await page.goto(local + '/account/maintenance/settings/');
+    await button('Show today’s counts').click();
+    await page.getByRole('cell', { name: 'Files or permissions' }).waitFor();
+  } finally {
+    await member.close();
+    await page.close();
+  }
+}
+
 async function checkDeveloperPlatform(browser, local, errors) {
   const maintainer = await browser.newPage({ locale: 'en-US' });
   const developer = await browser.newPage({ locale: 'en-US' });
@@ -1418,6 +1503,12 @@ async function main() {
   const errors = [];
   try {
     browser = await chromium.launch();
+    if (process.argv.includes('--announcements') || (!sequenceOnly && !developerOnly && !desktopOnly && !process.argv.includes('--registration'))) {
+      await checkClientAnnouncements(browser, local, errors);
+      assert.deepEqual(errors, []);
+      console.log('Client announcements and crash summary checks passed.');
+      if (process.argv.includes('--announcements')) return;
+    }
     if (!sequenceOnly && !developerOnly && !desktopOnly) {
       await checkRegistration(browser, local, errors);
       if (process.argv.includes('--registration')) {

@@ -10,6 +10,7 @@ export const accountPaths = {
   license: 'account/developer-license/',
   maintenance: 'account/maintenance/user-agent/',
   settings: 'account/maintenance/settings/',
+  announcements: 'account/maintenance/announcements/',
   turnstile: 'account/maintenance/turnstile/',
   users: 'account/maintenance/users/',
   userActivity: 'account/maintenance/user-activity/',

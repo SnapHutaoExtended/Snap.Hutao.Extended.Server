@@ -149,6 +149,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       : path === '/account/maintenance/developer-licenses' ? license('adminTitle')
       : path === '/account/maintenance/desktop-applications' ? desktopApps('adminTitle')
       : path === '/account/maintenance/user-agent' ? maintenance('title')
+      : path === '/account/maintenance/announcements' ? account('announcements')
       : path === '/account/maintenance/settings' ? account('settings')
       : path === '/account/maintenance/turnstile' ? turnstile('title')
       : common('brand');

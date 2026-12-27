@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PageHeading } from './account-frame';
 import { PortalErrorNotice, SuccessNotice } from './portal-feedback';
 import { TurnstileSettingsPanel } from './turnstile-settings-panel';
+import { CrashSummaries } from './crash-summaries';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -68,5 +69,6 @@ export function SystemSettingsPanel() {
       {!settings && error && <Button variant="outline" onClick={() => { setError(undefined); setAttempt(value => value + 1); }}>{common('retry')}</Button>}
       {saved && <SuccessNotice>{t('saved')}</SuccessNotice>}
     </CardContent></Card>
+    <CrashSummaries />
   </>;
 }
