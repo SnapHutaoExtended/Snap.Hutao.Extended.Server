@@ -8,6 +8,7 @@ export const accountPaths = {
   redeem: 'account/redeem/',
   gacha: 'account/gacha-export/',
   license: 'account/developer-license/',
+  injection: 'account/maintenance/injection/',
   maintenance: 'account/maintenance/user-agent/',
   settings: 'account/maintenance/settings/',
   announcements: 'account/maintenance/announcements/',

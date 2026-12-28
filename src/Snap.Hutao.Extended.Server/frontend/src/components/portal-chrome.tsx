@@ -138,6 +138,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const desktopApps = useTranslations('desktopApps');
   const maintenance = useTranslations('maintenance');
   const turnstile = useTranslations('turnstileSettings');
+  const injection = useTranslations('injectionSettings');
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -150,6 +151,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       : path === '/account/maintenance/desktop-applications' ? desktopApps('adminTitle')
       : path === '/account/maintenance/user-agent' ? maintenance('title')
       : path === '/account/maintenance/announcements' ? account('announcements')
+      : path === '/account/maintenance/injection' ? injection('title')
       : path === '/account/maintenance/settings' ? account('settings')
       : path === '/account/maintenance/turnstile' ? turnstile('title')
       : common('brand');
@@ -163,7 +165,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     observer.observe(document.head, { childList: true, characterData: true, subtree: true });
     document.querySelector('meta[name="description"]')?.setAttribute('content', common('siteDescription'));
     return () => observer.disconnect();
-  }, [account, common, desktopApps, wish, license, locale, maintenance, pathname, redeem, turnstile]);
+  }, [account, common, desktopApps, wish, injection, license, locale, maintenance, pathname, redeem, turnstile]);
 
   const isAccount = pathname === '/account' || pathname.startsWith('/account/');
   return <>
