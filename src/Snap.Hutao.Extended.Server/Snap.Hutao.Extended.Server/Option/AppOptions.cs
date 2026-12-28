@@ -13,6 +13,8 @@ public sealed class AppOptions
 
     public TurnstileOptions Turnstile { get; set; } = new();
 
+    public InjectionOptions Injection { get; set; } = new();
+
     public string PublicOrigin { get; set; } = "https://hutao.dakang233.com";
 
     public string JwtIssuer { get; set; } = "hutao.dakang233.com";

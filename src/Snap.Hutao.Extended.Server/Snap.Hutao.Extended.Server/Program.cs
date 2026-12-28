@@ -26,6 +26,7 @@ using Snap.Hutao.Extended.Server.Service.GachaLog.Statistics;
 using Snap.Hutao.Extended.Server.Service.GachaLog.WebExport;
 using Snap.Hutao.Extended.Server.Service.Github;
 using Snap.Hutao.Extended.Server.Service.HardChallenge;
+using Snap.Hutao.Extended.Server.Service.Injection;
 using Snap.Hutao.Extended.Server.Service.Legacy;
 using Snap.Hutao.Extended.Server.Service.Legacy.PizzaHelper;
 using Snap.Hutao.Extended.Server.Service.Licensing;
@@ -203,6 +204,9 @@ public static class Program
             .AddTransient<ValidateMaintainPermission>();
 
         services.AddScoped<TurnstileSettingsService>();
+        services.AddSingleton<InjectionArtifactStore>();
+        services.AddSingleton<InjectionLeaseIssuer>();
+        services.AddScoped<InjectionAccessService>();
         services.AddHttpClient<TurnstileService>();
         services.AddHttpClient(ResendMailTransport.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(provider => ResendMailTransport.CreateHandler(provider.GetRequiredService<AppOptions>().Resend))
@@ -303,6 +307,7 @@ public static class Program
             if (path.StartsWithSegments("/GachaLog/WebExport", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWithSegments("/GachaLog/Entries", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWithSegments("/GachaLog/Retrieve", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWithSegments("/Injection", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWithSegments(ClientUserAgentAdminAuthentication.ApiPath, StringComparison.OrdinalIgnoreCase))
             {
                 context.Response.OnStarting(() =>

@@ -8,1838 +8,1896 @@ using Snap.Hutao.Extended.Server.Model.Context;
 
 #nullable disable
 
-namespace Snap.Hutao.Extended.Server.Migrations
+namespace Snap.Hutao.Extended.Server.Migrations;
+
+[DbContext(typeof(AppDbContext))]
+partial class AppDbContextModelSnapshot : ModelSnapshot
 {
-    [DbContext(typeof(AppDbContext))]
-    partial class AppDbContextModelSnapshot : ModelSnapshot
+    // If you encounter a merge conflict in the line below, it means you need to
+    // discard one of the migration branches and recreate its migrations on top of
+    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
+    public override string LastMigrationId => "20261228051139_AddInjectionControl";
+
+    protected override void BuildModel(ModelBuilder modelBuilder)
     {
-        public override string LastMigrationId => "20261227210800_WithdrawAnnouncement";
-
-        protected override void BuildModel(ModelBuilder modelBuilder)
-        {
 #pragma warning disable 612, 618
-            modelBuilder
-                .HasAnnotation("ProductVersion", "11.0.0")
-                .HasAnnotation("Relational:MaxIdentifierLength", 64);
+        modelBuilder
+            .HasAnnotation("ProductVersion", "11.0.1")
+            .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
-            MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+        MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("longtext");
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<string>("Name")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<string>("NormalizedName")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex");
+                b.HasIndex("NormalizedName")
+                    .IsUnique()
+                    .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("AspNetRoles", (string)null);
-                });
+                b.ToTable("AspNetRoles");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("ClaimType")
-                        .HasColumnType("longtext");
+                b.Property<string>("ClaimType")
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("ClaimValue")
-                        .HasColumnType("longtext");
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                b.Property<int>("RoleId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("RoleId");
+                b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
-                });
+                b.ToTable("AspNetRoleClaims");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("ClaimType")
-                        .HasColumnType("longtext");
+                b.Property<string>("ClaimType")
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("ClaimValue")
-                        .HasColumnType("longtext");
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
-                });
+                b.ToTable("AspNetUserClaims");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
-                {
-                    b.Property<string>("LoginProvider")
-                        .HasColumnType("varchar(255)");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            {
+                b.Property<string>("LoginProvider")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<string>("ProviderKey")
-                        .HasColumnType("varchar(255)");
+                b.Property<string>("ProviderKey")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("longtext");
+                b.Property<string>("ProviderDisplayName")
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.HasKey("LoginProvider", "ProviderKey");
+                b.HasKey("LoginProvider", "ProviderKey");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
-                });
+                b.ToTable("AspNetUserLogins");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                b.Property<int>("RoleId")
+                    .HasColumnType("int");
 
-                    b.HasKey("UserId", "RoleId");
+                b.HasKey("UserId", "RoleId");
 
-                    b.HasIndex("RoleId");
+                b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
-                });
+                b.ToTable("AspNetUserRoles");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<string>("LoginProvider")
-                        .HasColumnType("varchar(255)");
+                b.Property<string>("LoginProvider")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("varchar(255)");
+                b.Property<string>("Name")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<string>("Value")
-                        .HasColumnType("longtext");
+                b.Property<string>("Value")
+                    .HasColumnType("longtext");
 
-                    b.HasKey("UserId", "LoginProvider", "Name");
+                b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
-                });
+                b.ToTable("AspNetUserTokens");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievement", b =>
-                {
-                    b.Property<uint>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int unsigned");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievement", b =>
+            {
+                var id = b.Property<uint>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int unsigned");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<uint>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<long>("ArchiveId")
-                        .HasColumnType("bigint");
+                b.Property<long>("ArchiveId")
+                    .HasColumnType("bigint");
 
-                    b.Property<uint>("Current")
-                        .HasColumnType("int unsigned");
+                b.Property<uint>("Current")
+                    .HasColumnType("int unsigned");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                b.Property<int>("Status")
+                    .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("Time")
-                        .HasColumnType("datetime(6)");
+                b.Property<DateTimeOffset>("Time")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("ArchiveId");
+                b.HasIndex("ArchiveId");
 
-                    b.ToTable("achievements");
-                });
+                b.ToTable("achievements");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("UserId");
 
-                    b.ToTable("achievement_archives");
-                });
+                b.ToTable("achievement_archives");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.AllowedVersion", b =>
-                {
-                    b.Property<string>("Header")
-                        .HasColumnType("varchar(255)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.AllowedVersion", b =>
+            {
+                b.Property<string>("Header")
+                    .HasColumnType("varchar(255)");
 
-                    b.HasKey("Header");
+                b.HasKey("Header");
 
-                    b.ToTable("allowed_versions");
-                });
+                b.ToTable("allowed_versions");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Announcement.EntityAnnouncement", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Announcement.EntityAnnouncement", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("Locale")
-                        .HasColumnType("varchar(255)");
+                b.Property<string>("Locale")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("Kind")
-                        .HasColumnType("int");
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
 
-                    b.Property<long>("LastUpdateTime")
-                        .HasColumnType("bigint");
+                b.Property<long>("LastUpdateTime")
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("Link")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Link")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("MaxPresentVersion")
-                        .HasColumnType("longtext");
+                b.Property<string>("MaxPresentVersion")
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("Severity")
-                        .HasColumnType("int");
+                b.Property<int>("Severity")
+                    .HasColumnType("int");
 
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<long?>("WithdrawnAt")
-                        .HasColumnType("bigint");
+                b.Property<long?>("WithdrawnAt")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("Id", "Locale");
+                b.HasKey("Id", "Locale");
 
-                    b.ToTable("announcements");
-                });
+                b.ToTable("announcements");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.ClientUserAgentPolicy", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.ClientUserAgentPolicy", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int");
 
-                    b.Property<bool>("Enabled")
-                        .HasColumnType("tinyint(1)");
+                b.Property<bool>("Enabled")
+                    .HasColumnType("tinyint(1)");
 
-                    b.Property<string>("EnabledEndpointsJson")
-                        .HasColumnType("longtext");
+                b.Property<string>("EnabledEndpointsJson")
+                    .HasColumnType("longtext");
 
-                    b.Property<Guid>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("char(36)");
+                b.Property<Guid>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("char(36)");
 
-                    b.Property<string>("RulesJson")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("RulesJson")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.ToTable("client_user_agent_policy");
+                b.ToTable("client_user_agent_policy");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Enabled = true,
-                            EnabledEndpointsJson = "[\"GET /GachaLog/Delete\",\"GET /GachaLog/EndIds\",\"GET /GachaLog/Entries\",\"GET /GachaLog/LimitedRetrieve\",\"POST /GachaLog/Retrieve\",\"POST /GachaLog/Upload\"]",
-                            Revision = new Guid("a5c6929a-2115-4649-86d4-c2007ac03f2e"),
-                            RulesJson = "[{\"Id\":\"298a7384-79dc-40ab-a707-90b825101df8\",\"ClientName\":\"Snap Hutao\",\"Mode\":\"Any\"}]"
-                        });
-                });
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Enabled = true,
+                        EnabledEndpointsJson = "[\"GET /GachaLog/Delete\",\"GET /GachaLog/EndIds\",\"GET /GachaLog/Entries\",\"GET /GachaLog/LimitedRetrieve\",\"POST /GachaLog/Retrieve\",\"POST /GachaLog/Upload\"]",
+                        Revision = new Guid("a5c6929a-2115-4649-86d4-c2007ac03f2e"),
+                        RulesJson = "[{\"Id\":\"298a7384-79dc-40ab-a707-90b825101df8\",\"ClientName\":\"Snap Hutao\",\"Mode\":\"Any\"}]"
+                    });
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.DesktopGachaItem", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.DesktopGachaItem", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<string>("Uid")
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                b.Property<string>("Uid")
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                b.Property<long>("Id")
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("GachaType")
-                        .HasColumnType("int");
+                b.Property<int>("GachaType")
+                    .HasColumnType("int");
 
-                    b.Property<int>("ItemId")
-                        .HasColumnType("int");
+                b.Property<int>("ItemId")
+                    .HasColumnType("int");
 
-                    b.Property<int>("QueryType")
-                        .HasColumnType("int");
+                b.Property<int>("QueryType")
+                    .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("Time")
-                        .HasColumnType("datetime(6)");
+                b.Property<DateTimeOffset>("Time")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasKey("UserId", "Uid", "Id");
+                b.HasKey("UserId", "Uid", "Id");
 
-                    b.ToTable("desktop_gacha_items");
-                });
+                b.ToTable("desktop_gacha_items");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.EntityGachaItem", b =>
-                {
-                    b.Property<string>("Uid")
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.EntityGachaItem", b =>
+            {
+                b.Property<string>("Uid")
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint");
+                b.Property<long>("Id")
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("GachaType")
-                        .HasColumnType("int");
+                b.Property<int>("GachaType")
+                    .HasColumnType("int");
 
-                    b.Property<bool>("IsTrusted")
-                        .HasColumnType("tinyint(1)");
+                b.Property<bool>("IsTrusted")
+                    .HasColumnType("tinyint(1)");
 
-                    b.Property<int>("ItemId")
-                        .HasColumnType("int");
+                b.Property<int>("ItemId")
+                    .HasColumnType("int");
 
-                    b.Property<int>("QueryType")
-                        .HasColumnType("int");
+                b.Property<int>("QueryType")
+                    .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("Time")
-                        .HasColumnType("datetime(6)");
+                b.Property<DateTimeOffset>("Time")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Uid", "Id");
+                b.HasKey("Uid", "Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("UserId");
 
-                    b.ToTable("gacha_items");
-                });
+                b.ToTable("gacha_items");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.GachaStatistics", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.GachaStatistics", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("Data")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Data")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasKey("PrimaryId");
+                b.HasKey("PrimaryId");
 
-                    b.ToTable("gacha_statistics");
-                });
+                b.ToTable("gacha_statistics");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.InvalidGachaUid", b =>
-                {
-                    b.Property<string>("Uid")
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.InvalidGachaUid", b =>
+            {
+                b.Property<string>("Uid")
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.HasKey("Uid");
+                b.HasKey("Uid");
 
-                    b.ToTable("invalid_gacha_uids");
-                });
+                b.ToTable("invalid_gacha_uids");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.LicenseApplicationRecord", b =>
-                {
-                    var primaryId = b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GitRepository", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<string>("ApplicantName")
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<string>("GithubUsername")
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                b.Property<string>("FriendlyName")
+                    .IsRequired()
+                    .HasColumnType("longtext")
+                    .HasJsonPropertyName("friendly_name");
 
-                    b.Property<bool>("NoGameCheating")
-                        .HasColumnType("tinyint(1)");
+                b.Property<string>("HttpsUrl")
+                    .IsRequired()
+                    .HasColumnType("longtext")
+                    .HasJsonPropertyName("https_url");
 
-                    b.Property<bool>("OpenSourceLicense")
-                        .HasColumnType("tinyint(1)");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("longtext")
+                    .HasJsonPropertyName("name");
 
-                    b.Property<string>("ProjectRole")
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)");
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasColumnType("longtext")
+                    .HasJsonPropertyName("type");
 
-                    b.Property<string>("ProjectUrl")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<string>("RejectionReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                b.Property<string>("WebUrl")
+                    .IsRequired()
+                    .HasColumnType("longtext")
+                    .HasJsonPropertyName("web_url");
 
-                    b.Property<bool>("ResourceCopyright")
-                        .HasColumnType("tinyint(1)");
+                b.HasKey("Id");
 
-                    b.Property<DateTime?>("ReviewedAt")
-                        .HasColumnType("datetime(6)");
+                b.ToTable("git_repositories");
+            });
 
-                    b.Property<int?>("ReviewerId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.HardChallenge.HardChallengeRecord", b =>
+            {
+                b.Property<uint>("ScheduleId")
+                    .HasColumnType("int unsigned");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                b.Property<string>("PlayerKey")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<DateTime?>("SubmittedAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<bool>("Multiplayer")
+                    .HasColumnType("tinyint(1)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<string>("AvatarIds")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("varchar(128)");
 
-                    b.HasKey("PrimaryId");
+                b.Property<int>("Difficulty")
+                    .HasColumnType("int");
 
-                    b.HasIndex("UserId");
+                b.Property<int>("Seconds")
+                    .HasColumnType("int");
 
-                    b.HasIndex("Status", "PrimaryId");
+                b.HasKey("ScheduleId", "PlayerKey", "Multiplayer");
 
-                    b.ToTable("license_application_records");
-                });
+                b.ToTable("hard_challenge_records");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.HardChallenge.HardChallengeRecord", b =>
-                {
-                    b.Property<uint>("ScheduleId")
-                        .HasColumnType("int unsigned");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Injection.InjectionMachineGrant", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("PlayerKey")
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<bool>("Multiplayer")
-                        .HasColumnType("tinyint(1)");
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<string>("AvatarIds")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("varchar(128)");
+                b.Property<string>("DeviceHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<int>("Difficulty")
-                        .HasColumnType("int");
+                b.Property<DateTimeOffset?>("ExpiresAtUtc")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<int>("Seconds")
-                        .HasColumnType("int");
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("varchar(200)");
 
-                    b.HasKey("ScheduleId", "PlayerKey", "Multiplayer");
+                b.HasKey("Id");
 
-                    b.ToTable("hard_challenge_records");
-                });
+                b.HasIndex("DeviceHash")
+                    .IsUnique();
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountEmailRecovery", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.ToTable("injection_machine_grant");
+            });
 
-                    b.Property<int>("ActorId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Injection.InjectionPolicy", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int");
 
-                    b.Property<string>("Address")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<int>("Mode")
+                    .HasColumnType("int");
 
-                    b.Property<long>("ExpiresAt")
-                        .HasColumnType("bigint");
+                b.Property<Guid>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("char(36)");
 
-                    b.Property<string>("OriginalName")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("char(36)");
+                b.ToTable("injection_policy");
 
-                    b.Property<string>("SecurityStamp")
-                        .HasMaxLength(128)
-                        .HasColumnType("varchar(128)");
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Mode = 0,
+                        Revision = new Guid("00000000-0000-0000-0000-000000000000")
+                    });
+            });
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.LicenseApplicationRecord", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("TokenHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.HasKey("UserId");
+                b.Property<string>("ApplicantName")
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
+                b.Property<string>("GithubUsername")
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.ToTable("account_email_recovery");
-                });
+                b.Property<bool>("NoGameCheating")
+                    .HasColumnType("tinyint(1)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountManagementAudit", b =>
-                {
-                    var id = b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<bool>("OpenSourceLicense")
+                    .HasColumnType("tinyint(1)");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
+                b.Property<string>("ProjectRole")
+                    .HasMaxLength(32)
+                    .HasColumnType("varchar(32)");
 
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)");
+                b.Property<string>("ProjectUrl")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<int>("ActorId")
-                        .HasColumnType("int");
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("varchar(500)");
 
-                    b.Property<long>("CreatedAt")
-                        .HasColumnType("bigint");
+                b.Property<bool>("ResourceCopyright")
+                    .HasColumnType("tinyint(1)");
 
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<int?>("ReviewerId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Id");
+                b.Property<int>("Status")
+                    .HasColumnType("int");
 
-                    b.HasIndex("UserId", "Id");
+                b.Property<DateTime?>("SubmittedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.ToTable("account_management_audit");
-                });
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.BenefitGrant", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("char(36)");
+                b.HasKey("PrimaryId");
 
-                    b.Property<int>("ActorId")
-                        .HasColumnType("int");
+                b.HasIndex("UserId");
 
-                    b.Property<int>("AffectedUsers")
-                        .HasColumnType("int");
+                b.HasIndex("Status", "PrimaryId");
 
-                    b.Property<long>("CreatedAt")
-                        .HasColumnType("bigint");
+                b.ToTable("license_application_records");
+            });
 
-                    b.Property<int>("Days")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountEmailRecovery", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<long?>("ExpiresAt")
-                        .HasColumnType("bigint");
+                b.Property<int>("ActorId")
+                    .HasColumnType("int");
 
-                    b.Property<uint>("Service")
-                        .HasColumnType("int unsigned");
+                b.Property<string>("Address")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
+                b.Property<long>("ExpiresAt")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("Id");
+                b.Property<string>("OriginalName")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.HasIndex("ActorId", "UserId", "CreatedAt");
+                b.Property<Guid>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("char(36)");
 
-                    b.ToTable("benefit_grants");
-                });
+                b.Property<string>("SecurityStamp")
+                    .HasMaxLength(128)
+                    .HasColumnType("varchar(128)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("varchar(32)");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<string>("TokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<DateTime?>("DisabledAt")
-                        .HasColumnType("datetime(6)");
+                b.HasKey("UserId");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                b.HasIndex("TokenHash")
+                    .IsUnique();
 
-                    b.Property<string>("ProjectUrl")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("varchar(512)");
+                b.ToTable("account_email_recovery");
+            });
 
-                    b.Property<string>("Publisher")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountManagementAudit", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("RedirectUri")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<int>("Scopes")
-                        .HasColumnType("int");
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("varchar(32)");
 
-                    b.Property<string>("SubjectKey")
-                        .IsRequired()
-                        .HasMaxLength(43)
-                        .HasColumnType("varchar(43)");
+                b.Property<int>("ActorId")
+                    .HasColumnType("int");
 
-                    b.HasKey("Id");
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("bigint");
 
-                    b.ToTable("desktop_applications");
-                });
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("varchar(500)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplicationRequest", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<Guid?>("ApplicationId")
-                        .HasColumnType("char(36)");
+                b.HasKey("Id");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                b.HasIndex("UserId", "Id");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                b.ToTable("account_management_audit");
+            });
 
-                    b.Property<string>("ProjectUrl")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("varchar(512)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.BenefitGrant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("char(36)");
 
-                    b.Property<string>("Publisher")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                b.Property<int>("ActorId")
+                    .HasColumnType("int");
 
-                    b.Property<string>("RedirectUri")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                b.Property<int>("AffectedUsers")
+                    .HasColumnType("int");
 
-                    b.Property<string>("RejectionReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("bigint");
 
-                    b.Property<DateTime?>("ReviewedAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<int>("Days")
+                    .HasColumnType("int");
 
-                    b.Property<int?>("ReviewerId")
-                        .HasColumnType("int");
+                b.Property<long?>("ExpiresAt")
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("Scopes")
-                        .HasColumnType("int");
+                b.Property<uint>("Service")
+                    .HasColumnType("int unsigned");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                b.Property<int?>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<Guid>("SubmissionId")
-                        .HasColumnType("char(36)");
+                b.HasKey("Id");
 
-                    b.Property<Guid?>("TargetClientId")
-                        .HasColumnType("char(36)");
+                b.HasIndex("ActorId", "UserId", "CreatedAt");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.ToTable("benefit_grants");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("char(36)");
 
-                    b.HasIndex("ApplicationId")
-                        .IsUnique();
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasIndex("Status", "CreatedAt");
+                b.Property<DateTime?>("DisabledAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasIndex("UserId", "SubmissionId")
-                        .IsUnique();
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.ToTable("desktop_application_requests");
-                });
+                b.Property<string>("ProjectUrl")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("varchar(512)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                b.Property<string>("Publisher")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.Property<Guid>("ApplicationId")
-                        .HasColumnType("char(36)");
+                b.Property<string>("RedirectUri")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("varchar(200)");
 
-                    b.Property<string>("Challenge")
-                        .IsRequired()
-                        .HasMaxLength(43)
-                        .HasColumnType("varchar(43)");
+                b.Property<int>("Scopes")
+                    .HasColumnType("int");
 
-                    b.Property<DateTime>("CodeExpiresAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<string>("SubjectKey")
+                    .IsRequired()
+                    .HasMaxLength(43)
+                    .HasColumnType("varchar(43)");
 
-                    b.Property<string>("CodeHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                b.HasKey("Id");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                b.ToTable("desktop_applications");
+            });
 
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime(6)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplicationRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("char(36)");
 
-                    b.Property<string>("RedirectUri")
-                        .IsRequired()
-                        .HasMaxLength(208)
-                        .HasColumnType("varchar(208)");
+                b.Property<Guid?>("ApplicationId")
+                    .HasColumnType("char(36)");
 
-                    b.Property<DateTime?>("RevokedAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<int>("Scopes")
-                        .HasColumnType("int");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.Property<string>("SecurityStamp")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<string>("ProjectUrl")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("varchar(512)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<string>("Publisher")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("varchar(100)");
 
-                    b.HasKey("Id");
+                b.Property<string>("RedirectUri")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("varchar(200)");
 
-                    b.HasIndex("ApplicationId");
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("varchar(500)");
 
-                    b.HasIndex("CodeHash")
-                        .IsUnique();
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasIndex("ExpiresAt");
+                b.Property<int?>("ReviewerId")
+                    .HasColumnType("int");
 
-                    b.HasIndex("UserId", "ApplicationId");
+                b.Property<int>("Scopes")
+                    .HasColumnType("int");
 
-                    b.ToTable("desktop_grants");
-                });
+                b.Property<int>("Status")
+                    .HasColumnType("int");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopToken", b =>
-                {
-                    b.Property<string>("Hash")
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                b.Property<Guid>("SubmissionId")
+                    .HasColumnType("char(36)");
 
-                    b.Property<DateTime?>("ConsumedAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<Guid?>("TargetClientId")
+                    .HasColumnType("char(36)");
 
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime(6)");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<Guid>("GrantId")
-                        .HasColumnType("char(36)");
+                b.HasKey("Id");
 
-                    b.Property<bool>("IsRefresh")
-                        .HasColumnType("tinyint(1)");
+                b.HasIndex("ApplicationId")
+                    .IsUnique();
 
-                    b.HasKey("Hash");
+                b.HasIndex("Status", "CreatedAt");
 
-                    b.HasIndex("ExpiresAt");
+                b.HasIndex("UserId", "SubmissionId")
+                    .IsUnique();
 
-                    b.HasIndex("GrantId");
+                b.ToTable("desktop_application_requests");
+            });
 
-                    b.ToTable("desktop_tokens");
-                });
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("char(36)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                b.Property<Guid>("ApplicationId")
+                    .HasColumnType("char(36)");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                b.Property<string>("Challenge")
+                    .IsRequired()
+                    .HasMaxLength(43)
+                    .HasColumnType("varchar(43)");
 
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("int");
+                b.Property<DateTime>("CodeExpiresAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<long>("CdnExpireAt")
-                        .HasColumnType("bigint");
+                b.Property<string>("CodeHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("longtext");
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("tinyint(1)");
+                b.Property<string>("RedirectUri")
+                    .IsRequired()
+                    .HasMaxLength(208)
+                    .HasColumnType("varchar(208)");
 
-                    b.Property<long>("GachaLogExpireAt")
-                        .HasColumnType("bigint");
+                b.Property<DateTime?>("RevokedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<bool>("IsLicensedDeveloper")
-                        .HasColumnType("tinyint(1)");
+                b.Property<int>("Scopes")
+                    .HasColumnType("int");
 
-                    b.Property<bool>("IsMaintainer")
-                        .HasColumnType("tinyint(1)");
+                b.Property<string>("SecurityStamp")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("tinyint(1)");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("datetime(6)");
+                b.HasKey("Id");
 
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.HasIndex("ApplicationId");
 
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.HasIndex("CodeHash")
+                    .IsUnique();
 
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("longtext");
+                b.HasIndex("ExpiresAt");
 
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("longtext");
+                b.HasIndex("UserId", "ApplicationId");
 
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("tinyint(1)");
+                b.ToTable("desktop_grants");
+            });
 
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopToken", b =>
+            {
+                b.Property<string>("Hash")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("tinyint(1)");
+                b.Property<DateTime?>("ConsumedAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("GrantId")
+                    .HasColumnType("char(36)");
 
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                b.Property<bool>("IsRefresh")
+                    .HasColumnType("tinyint(1)");
 
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
+                b.HasKey("Hash");
 
-                    b.ToTable("AspNetUsers", (string)null);
-                });
+                b.HasIndex("ExpiresAt");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.OAuthBindIdentity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.HasIndex("GrantId");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                b.ToTable("desktop_tokens");
+            });
 
-                    b.Property<long>("CreatedAt")
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<long>("ExpiresAt")
-                        .HasColumnType("bigint");
+                b.Property<int>("AccessFailedCount")
+                    .HasColumnType("int");
 
-                    b.Property<string>("ProviderId")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
-                        .UseCollation("utf8mb4_bin");
+                b.Property<long>("CdnExpireAt")
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("ProviderKind")
-                        .HasColumnType("int");
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("RefreshToken")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Email")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<bool>("EmailConfirmed")
+                    .HasColumnType("tinyint(1)");
 
-                    b.HasKey("Id");
+                b.Property<long>("GachaLogExpireAt")
+                    .HasColumnType("bigint");
 
-                    b.HasIndex("UserId");
+                b.Property<bool>("IsLicensedDeveloper")
+                    .HasColumnType("tinyint(1)");
 
-                    b.HasIndex("ProviderKind", "ProviderId")
-                        .IsUnique();
+                b.Property<bool>("IsMaintainer")
+                    .HasColumnType("tinyint(1)");
 
-                    b.HasIndex("ProviderKind", "UserId")
-                        .IsUnique();
+                b.Property<bool>("LockoutEnabled")
+                    .HasColumnType("tinyint(1)");
 
-                    b.ToTable("OAuthBindIdentities");
-                });
+                b.Property<DateTimeOffset?>("LockoutEnd")
+                    .HasColumnType("datetime(6)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.PassportVerification", b =>
-                {
-                    b.Property<string>("NormalizedUserName")
-                        .HasColumnType("varchar(255)");
+                b.Property<string>("NormalizedEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<long>("ExpireTimestamp")
-                        .HasColumnType("bigint");
+                b.Property<string>("NormalizedUserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<long>("GeneratedTimestamp")
-                        .HasColumnType("bigint");
+                b.Property<string>("PasswordHash")
+                    .HasColumnType("longtext");
 
-                    b.Property<string>("VerifyCode")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("PhoneNumber")
+                    .HasColumnType("longtext");
 
-                    b.HasKey("NormalizedUserName");
+                b.Property<bool>("PhoneNumberConfirmed")
+                    .HasColumnType("tinyint(1)");
 
-                    b.ToTable("passport_verifications");
-                });
+                b.Property<string>("SecurityStamp")
+                    .HasColumnType("longtext");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RefreshToken", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                b.Property<bool>("TwoFactorEnabled")
+                    .HasColumnType("tinyint(1)");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                b.Property<string>("UserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                b.HasKey("Id");
 
-                    b.Property<string>("DeviceId")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.HasIndex("NormalizedEmail")
+                    .HasDatabaseName("EmailIndex");
 
-                    b.Property<string>("DeviceName")
-                        .HasColumnType("longtext");
+                b.HasIndex("NormalizedUserName")
+                    .IsUnique()
+                    .HasDatabaseName("UserNameIndex");
 
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("datetime(6)");
+                b.ToTable("AspNetUsers");
+            });
 
-                    b.Property<string>("OperatingSystem")
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.OAuthBindIdentity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("Id");
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasIndex("UserId");
+                b.Property<long>("ExpiresAt")
+                    .HasColumnType("bigint");
 
-                    b.ToTable("RefreshTokens");
-                });
+                b.Property<string>("ProviderId")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)")
+                    .UseCollation("utf8mb4_bin");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RegistrationRecord", b =>
-                {
-                    b.Property<string>("UserName")
-                        .HasColumnType("varchar(255)");
+                b.Property<int>("ProviderKind")
+                    .HasColumnType("int");
 
-                    b.HasKey("UserName");
+                b.Property<string>("RefreshToken")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.ToTable("registration_records");
-                });
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", b =>
-                {
-                    b.Property<uint>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int unsigned");
+                b.HasKey("Id");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<uint>("Id"));
+                b.HasIndex("UserId");
 
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(24)
-                        .HasColumnType("varchar(24)");
+                b.HasIndex("ProviderKind", "ProviderId")
+                    .IsUnique();
 
-                    b.Property<DateTimeOffset>("CreateTime")
-                        .HasColumnType("datetime(6)");
+                b.HasIndex("ProviderKind", "UserId")
+                    .IsUnique();
 
-                    b.Property<string>("Creator")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.ToTable("OAuthBindIdentities");
+            });
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.PassportVerification", b =>
+            {
+                b.Property<string>("NormalizedUserName")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<DateTimeOffset>("ExpireTime")
-                        .HasColumnType("datetime(6)");
+                b.Property<long>("ExpireTimestamp")
+                    .HasColumnType("bigint");
 
-                    b.Property<uint>("ServiceType")
-                        .HasColumnType("int unsigned");
+                b.Property<long>("GeneratedTimestamp")
+                    .HasColumnType("bigint");
 
-                    b.Property<uint>("TimesAllowed")
-                        .HasColumnType("int unsigned");
+                b.Property<string>("VerifyCode")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<uint>("Type")
-                        .HasColumnType("int unsigned");
+                b.HasKey("NormalizedUserName");
 
-                    b.Property<int>("Value")
-                        .HasColumnType("int");
+                b.ToTable("passport_verifications");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RefreshToken", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    b.ToTable("redeem_codes");
-                });
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCodeUseItem", b =>
-                {
-                    b.Property<uint>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int unsigned");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetime(6)");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<uint>("Id"));
+                b.Property<string>("DeviceId")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<uint>("RedeemCodeId")
-                        .HasColumnType("int unsigned");
+                b.Property<string>("DeviceName")
+                    .HasColumnType("longtext");
 
-                    b.Property<DateTimeOffset>("UseTime")
-                        .HasColumnType("datetime(6)");
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetime(6)");
 
-                    b.Property<int>("UsedBy")
-                        .HasColumnType("int");
+                b.Property<string>("OperatingSystem")
+                    .HasColumnType("longtext");
 
-                    b.HasKey("Id");
+                b.Property<string>("Token")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("varchar(500)");
 
-                    b.HasIndex("RedeemCodeId");
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
 
-                    b.HasIndex("UsedBy");
+                b.HasKey("Id");
 
-                    b.ToTable("redeem_code_use_items");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RequestStatistics", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.ToTable("RefreshTokens");
+            });
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RegistrationRecord", b =>
+            {
+                b.Property<string>("UserName")
+                    .HasColumnType("varchar(255)");
 
-                    b.Property<long>("Count")
-                        .HasColumnType("bigint");
+                b.HasKey("UserName");
 
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.ToTable("registration_records");
+            });
 
-                    b.Property<string>("UserAgent")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", b =>
+            {
+                var id = b.Property<uint>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int unsigned");
 
-                    b.HasKey("PrimaryId");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.ToTable("request_statistics");
-                });
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("varchar(24)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatAvatar", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<DateTimeOffset>("CreateTime")
+                    .HasColumnType("datetime(6)");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<uint>("AvatarId")
-                        .HasColumnType("int unsigned");
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.Property<long>("RecordId")
-                        .HasColumnType("bigint");
+                b.Property<DateTimeOffset>("ExpireTime")
+                    .HasColumnType("datetime(6)");
 
-                    b.HasKey("PrimaryId");
+                b.Property<uint>("ServiceType")
+                    .HasColumnType("int unsigned");
 
-                    b.HasIndex("RecordId");
+                b.Property<uint>("TimesAllowed")
+                    .HasColumnType("int unsigned");
 
-                    b.ToTable("role_combat_avatars");
-                });
+                b.Property<uint>("Type")
+                    .HasColumnType("int unsigned");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<int>("Value")
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.HasKey("Id");
 
-                    b.Property<string>("Uid")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                b.ToTable("redeem_codes");
+            });
 
-                    b.Property<long>("UploadTime")
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCodeUseItem", b =>
+            {
+                var id = b.Property<uint>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int unsigned");
 
-                    b.Property<string>("Uploader")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(id);
 
-                    b.HasKey("PrimaryId");
+                b.Property<uint>("RedeemCodeId")
+                    .HasColumnType("int unsigned");
 
-                    b.ToTable("role_combat_records");
-                });
+                b.Property<DateTimeOffset>("UseTime")
+                    .HasColumnType("datetime(6)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatStatistics", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<int>("UsedBy")
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.HasKey("Id");
 
-                    b.Property<string>("Data")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.HasIndex("RedeemCodeId");
 
-                    b.Property<int>("ScheduleId")
-                        .HasColumnType("int");
+                b.HasIndex("UsedBy");
 
-                    b.HasKey("PrimaryId");
+                b.ToTable("redeem_code_use_items");
+            });
 
-                    b.ToTable("role_combat_statistics");
-                });
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RequestStatistics", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.Banned", b =>
-                {
-                    b.Property<string>("Uid")
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.HasKey("Uid");
+                b.Property<long>("Count")
+                    .HasColumnType("bigint");
 
-                    b.ToTable("banned");
-                });
+                b.Property<string>("Path")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityAvatar", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<string>("UserAgent")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.HasKey("PrimaryId");
 
-                    b.Property<int>("ActivedConstellationNumber")
-                        .HasColumnType("int");
+                b.ToTable("request_statistics");
+            });
 
-                    b.Property<int>("AvatarId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatAvatar", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<long>("RecordId")
-                        .HasColumnType("bigint");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("ReliquarySet")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
+                b.Property<uint>("AvatarId")
+                    .HasColumnType("int unsigned");
 
-                    b.Property<int>("WeaponId")
-                        .HasColumnType("int");
+                b.Property<long>("RecordId")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("PrimaryId");
+                b.HasKey("PrimaryId");
 
-                    b.HasIndex("RecordId");
+                b.HasIndex("RecordId");
 
-                    b.ToTable("avatars");
-                });
+                b.ToTable("role_combat_avatars");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<int>("AvatarId")
-                        .HasColumnType("int");
+                b.Property<string>("Uid")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Property<long>("SpiralAbyssId")
-                        .HasColumnType("bigint");
+                b.Property<long>("UploadTime")
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("Uid")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                b.Property<string>("Uploader")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.Property<int>("Value")
-                        .HasColumnType("int");
+                b.HasKey("PrimaryId");
 
-                    b.HasKey("PrimaryId");
+                b.ToTable("role_combat_records");
+            });
 
-                    b.HasIndex("SpiralAbyssId")
-                        .IsUnique();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatStatistics", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.HasIndex("Value");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.ToTable("damage_ranks");
-                });
+                b.Property<string>("Data")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityFloor", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<int>("ScheduleId")
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.HasKey("PrimaryId");
 
-                    b.Property<int>("Index")
-                        .HasColumnType("int");
+                b.ToTable("role_combat_statistics");
+            });
 
-                    b.Property<string>("Levels")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.Banned", b =>
+            {
+                b.Property<string>("Uid")
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Property<long>("SpiralAbyssId")
-                        .HasColumnType("bigint");
+                b.HasKey("Uid");
 
-                    b.Property<int>("Star")
-                        .HasColumnType("int");
+                b.ToTable("banned");
+            });
 
-                    b.HasKey("PrimaryId");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityAvatar", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.HasIndex("SpiralAbyssId");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.ToTable("spiral_abysses_floors");
-                });
+                b.Property<int>("ActivedConstellationNumber")
+                    .HasColumnType("int");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.Property<int>("AvatarId")
+                    .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.Property<long>("RecordId")
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("Uid")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                b.Property<string>("ReliquarySet")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("varchar(50)");
 
-                    b.Property<long>("UploadTime")
-                        .HasColumnType("bigint");
+                b.Property<int>("WeaponId")
+                    .HasColumnType("int");
 
-                    b.Property<string>("Uploader")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                b.HasKey("PrimaryId");
 
-                    b.HasKey("PrimaryId");
+                b.HasIndex("RecordId");
 
-                    b.ToTable("records");
-                });
+                b.ToTable("avatars");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<long>("RecordId")
-                        .HasColumnType("bigint");
+                b.Property<int>("AvatarId")
+                    .HasColumnType("int");
 
-                    b.Property<int>("TotalBattleTimes")
-                        .HasColumnType("int");
+                b.Property<long>("SpiralAbyssId")
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("TotalWinTimes")
-                        .HasColumnType("int");
+                b.Property<string>("Uid")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.HasKey("PrimaryId");
+                b.Property<int>("Value")
+                    .HasColumnType("int");
 
-                    b.HasIndex("RecordId")
-                        .IsUnique();
+                b.HasKey("PrimaryId");
 
-                    b.ToTable("spiral_abysses");
-                });
+                b.HasIndex("SpiralAbyssId")
+                    .IsUnique();
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.HasIndex("Value");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+                b.ToTable("damage_ranks");
+            });
 
-                    b.Property<int>("AvatarId")
-                        .HasColumnType("int");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityFloor", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<long>("SpiralAbyssId")
-                        .HasColumnType("bigint");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("Uid")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                b.Property<int>("Index")
+                    .HasColumnType("int");
 
-                    b.Property<int>("Value")
-                        .HasColumnType("int");
+                b.Property<string>("Levels")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasKey("PrimaryId");
+                b.Property<long>("SpiralAbyssId")
+                    .HasColumnType("bigint");
 
-                    b.HasIndex("SpiralAbyssId")
-                        .IsUnique();
+                b.Property<int>("Star")
+                    .HasColumnType("int");
 
-                    b.HasIndex("Value");
+                b.HasKey("PrimaryId");
 
-                    b.ToTable("take_damage_ranks");
-                });
+                b.HasIndex("SpiralAbyssId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.LegacyStatistics", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.ToTable("spiral_abysses_floors");
+            });
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("Data")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<string>("Uid")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Property<int>("ScheduleId")
-                        .HasColumnType("int");
+                b.Property<long>("UploadTime")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("PrimaryId");
+                b.Property<string>("Uploader")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
-                    b.ToTable("spiral_abysses_statistics");
-                });
+                b.HasKey("PrimaryId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLog", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.ToTable("records");
+            });
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<int>("Count")
-                        .HasColumnType("int");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("Info")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<long>("RecordId")
+                    .HasColumnType("bigint");
 
-                    b.Property<bool>("Resolved")
-                        .HasColumnType("tinyint(1)");
+                b.Property<int>("TotalBattleTimes")
+                    .HasColumnType("int");
 
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Property<int>("TotalWinTimes")
+                    .HasColumnType("int");
 
-                    b.HasKey("PrimaryId");
+                b.HasKey("PrimaryId");
 
-                    b.ToTable("hutao_logs");
-                });
+                b.HasIndex("RecordId")
+                    .IsUnique();
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLogSingleItem", b =>
-                {
-                    b.Property<long>("PrimaryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                b.ToTable("spiral_abysses");
+            });
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("PrimaryId"));
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<string>("DeviceId")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<long>("LogId")
-                        .HasColumnType("bigint");
+                b.Property<int>("AvatarId")
+                    .HasColumnType("int");
 
-                    b.Property<long>("Time")
-                        .HasColumnType("bigint");
+                b.Property<long>("SpiralAbyssId")
+                    .HasColumnType("bigint");
 
-                    b.HasKey("PrimaryId");
+                b.Property<string>("Uid")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.HasIndex("LogId");
+                b.Property<int>("Value")
+                    .HasColumnType("int");
 
-                    b.ToTable("hutao_log_items");
-                });
+                b.HasKey("PrimaryId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.TurnstileSettings", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
+                b.HasIndex("SpiralAbyssId")
+                    .IsUnique();
 
-                    b.Property<string>("AllowedHostnamesJson")
-                        .HasColumnType("longtext");
+                b.HasIndex("Value");
 
-                    b.Property<bool?>("Enabled")
-                        .HasColumnType("tinyint(1)");
+                b.ToTable("take_damage_ranks");
+            });
 
-                    b.Property<string>("ProtectedSecretKey")
-                        .HasColumnType("longtext");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.LegacyStatistics", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<Guid>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("char(36)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.Property<string>("SiteKey")
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)");
+                b.Property<string>("Data")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasKey("Id");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.ToTable("turnstile_settings");
+                b.Property<int>("ScheduleId")
+                    .HasColumnType("int");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Revision = new Guid("00000000-0000-0000-0000-000000000000")
-                        });
-                });
+                b.HasKey("PrimaryId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.WebGithubSettings", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
+                b.ToTable("spiral_abysses_statistics");
+            });
 
-                    b.Property<bool?>("Enabled")
-                        .HasColumnType("tinyint(1)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLog", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.Property<Guid>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("char(36)");
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-                    b.HasKey("Id");
+                b.Property<int>("Count")
+                    .HasColumnType("int");
 
-                    b.ToTable("web_github_settings");
+                b.Property<string>("Info")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Revision = new Guid("00000000-0000-0000-0000-000000000000")
-                        });
-                });
+                b.Property<bool>("Resolved")
+                    .HasColumnType("tinyint(1)");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
-                {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.Property<string>("Version")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasKey("PrimaryId");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.ToTable("hutao_logs");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLogSingleItem", b =>
+            {
+                var primaryId = b.Property<long>("PrimaryId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
 
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(primaryId);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.Property<string>("DeviceId")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("varchar(32)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievement", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", "Archive")
-                        .WithMany()
-                        .HasForeignKey("ArchiveId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<long>("LogId")
+                    .HasColumnType("bigint");
 
-                    b.Navigation("Archive");
-                });
+                b.Property<long>("Time")
+                    .HasColumnType("bigint");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasKey("PrimaryId");
 
-                    b.Navigation("User");
-                });
+                b.HasIndex("LogId");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.DesktopGachaItem", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.ToTable("hutao_log_items");
+            });
 
-                    b.Navigation("User");
-                });
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.TurnstileSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.EntityGachaItem", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<string>("AllowedHostnamesJson")
+                    .HasColumnType("longtext");
 
-                    b.Navigation("User");
-                });
+                b.Property<bool?>("Enabled")
+                    .HasColumnType("tinyint(1)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.LicenseApplicationRecord", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<string>("ProtectedSecretKey")
+                    .HasColumnType("longtext");
 
-                    b.Navigation("User");
-                });
+                b.Property<Guid>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("char(36)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountEmailRecovery", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<string>("SiteKey")
+                    .HasMaxLength(256)
+                    .HasColumnType("varchar(256)");
 
-                    b.Navigation("User");
-                });
+                b.HasKey("Id");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplicationRequest", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", "Application")
-                        .WithMany()
-                        .HasForeignKey("ApplicationId");
+                b.ToTable("turnstile_settings");
 
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Revision = new Guid("00000000-0000-0000-0000-000000000000")
+                    });
+            });
 
-                    b.Navigation("Application");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Unlocker.UnlockerBanned", b =>
+            {
+                b.Property<string>("Uid")
+                    .HasMaxLength(10)
+                    .HasColumnType("varchar(10)");
 
-                    b.Navigation("User");
-                });
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasColumnType("longtext");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", "Application")
-                        .WithMany()
-                        .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasKey("Uid");
 
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.ToTable("unlocker_banned");
+            });
 
-                    b.Navigation("Application");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.WebGithubSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int");
 
-                    b.Navigation("User");
-                });
+                b.Property<bool?>("Enabled")
+                    .HasColumnType("tinyint(1)");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopToken", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", "Grant")
-                        .WithMany()
-                        .HasForeignKey("GrantId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<Guid>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("char(36)");
 
-                    b.Navigation("Grant");
-                });
+                b.HasKey("Id");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.OAuthBindIdentity", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.ToTable("web_github_settings");
 
-                    b.Navigation("User");
-                });
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Revision = new Guid("00000000-0000-0000-0000-000000000000")
+                    });
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RefreshToken", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.Navigation("User");
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCodeUseItem", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", "RedeemCode")
-                        .WithMany("UseItems")
-                        .HasForeignKey("RedeemCodeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
-                        .WithMany("RedeemCodeUseItems")
-                        .HasForeignKey("UsedBy")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("RedeemCode");
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.Navigation("User");
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatAvatar", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", "Record")
-                        .WithMany("Avatars")
-                        .HasForeignKey("RecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievement", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", "Archive")
+                    .WithMany()
+                    .HasForeignKey("ArchiveId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("Record");
-                });
+                b.Navigation("Archive");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityAvatar", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", "Record")
-                        .WithMany("Avatars")
-                        .HasForeignKey("RecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Achievement.EntityAchievementArchive", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("Record");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
-                        .WithOne("Damage")
-                        .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", "SpiralAbyssId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.DesktopGachaItem", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("SpiralAbyss");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityFloor", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
-                        .WithMany("Floors")
-                        .HasForeignKey("SpiralAbyssId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GachaLog.EntityGachaItem", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("SpiralAbyss");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", "Record")
-                        .WithOne("SpiralAbyss")
-                        .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "RecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.LicenseApplicationRecord", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("Record");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
-                        .WithOne("TakeDamage")
-                        .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", "SpiralAbyssId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.AccountEmailRecovery", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("SpiralAbyss");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLogSingleItem", b =>
-                {
-                    b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLog", "Log")
-                        .WithMany()
-                        .HasForeignKey("LogId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplicationRequest", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", "Application")
+                    .WithMany()
+                    .HasForeignKey("ApplicationId");
 
-                    b.Navigation("Log");
-                });
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", b =>
-                {
-                    b.Navigation("RedeemCodeUseItems");
-                });
+                b.Navigation("Application");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", b =>
-                {
-                    b.Navigation("UseItems");
-                });
+                b.Navigation("User");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", b =>
-                {
-                    b.Navigation("Avatars");
-                });
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopApplication", "Application")
+                    .WithMany()
+                    .HasForeignKey("ApplicationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", b =>
-                {
-                    b.Navigation("Avatars");
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("SpiralAbyss");
-                });
+                b.Navigation("Application");
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
-                {
-                    b.Navigation("Damage")
-                        .IsRequired();
+                b.Navigation("User");
+            });
 
-                    b.Navigation("Floors");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopToken", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.DesktopGrant", "Grant")
+                    .WithMany()
+                    .HasForeignKey("GrantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("TakeDamage")
-                        .IsRequired();
-                });
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.GitRepository", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                b.Navigation("Grant");
+            });
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.OAuthBindIdentity", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                b.Navigation("User");
+            });
 
-                    b.Property<string>("FriendlyName")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasAnnotation("Relational:JsonPropertyName", "friendly_name");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.RefreshToken", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Property<string>("HttpsUrl")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasAnnotation("Relational:JsonPropertyName", "https_url");
+                b.Navigation("User");
+            });
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasAnnotation("Relational:JsonPropertyName", "name");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCodeUseItem", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", "RedeemCode")
+                    .WithMany("UseItems")
+                    .HasForeignKey("RedeemCodeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasAnnotation("Relational:JsonPropertyName", "type");
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", "User")
+                    .WithMany("RedeemCodeUseItems")
+                    .HasForeignKey("UsedBy")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime(6)");
+                b.Navigation("RedeemCode");
 
-                    b.Property<string>("WebUrl")
-                        .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasAnnotation("Relational:JsonPropertyName", "web_url");
+                b.Navigation("User");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatAvatar", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", "Record")
+                    .WithMany("Avatars")
+                    .HasForeignKey("RecordId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.ToTable("git_repositories");
-                });
+                b.Navigation("Record");
+            });
 
-            modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Unlocker.UnlockerBanned", b =>
-                {
-                    b.Property<string>("Uid")
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityAvatar", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", "Record")
+                    .WithMany("Avatars")
+                    .HasForeignKey("RecordId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                b.Navigation("Record");
+            });
 
-                    b.HasKey("Uid");
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
+                    .WithOne("Damage")
+                    .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityDamageRank", "SpiralAbyssId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.ToTable("unlocker_banned");
-                });
+                b.Navigation("SpiralAbyss");
+            });
 
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityFloor", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
+                    .WithMany("Floors")
+                    .HasForeignKey("SpiralAbyssId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("SpiralAbyss");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", "Record")
+                    .WithOne("SpiralAbyss")
+                    .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "RecordId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Record");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", "SpiralAbyss")
+                    .WithOne("TakeDamage")
+                    .HasForeignKey("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityTakeDamageRank", "SpiralAbyssId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("SpiralAbyss");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLogSingleItem", b =>
+            {
+                b.HasOne("Snap.Hutao.Extended.Server.Model.Entity.Telemetry.HutaoLog", "Log")
+                    .WithMany()
+                    .HasForeignKey("LogId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Log");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Passport.HutaoUser", b =>
+            {
+                b.Navigation("RedeemCodeUseItems");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.Redeem.RedeemCode", b =>
+            {
+                b.Navigation("UseItems");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.RoleCombat.RoleCombatRecord", b =>
+            {
+                b.Navigation("Avatars");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntityRecord", b =>
+            {
+                b.Navigation("Avatars");
+
+                b.Navigation("SpiralAbyss");
+            });
+
+        modelBuilder.Entity("Snap.Hutao.Extended.Server.Model.Entity.SpiralAbyss.EntitySpiralAbyss", b =>
+            {
+                b.Navigation("Damage")
+                    .IsRequired();
+
+                b.Navigation("Floors");
+
+                b.Navigation("TakeDamage")
+                    .IsRequired();
+            });
 #pragma warning restore 612, 618
-        }
     }
 }

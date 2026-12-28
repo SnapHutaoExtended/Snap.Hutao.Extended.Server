@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -8,6 +8,7 @@ using Snap.Hutao.Extended.Server.Model.Entity.Achievement;
 using Snap.Hutao.Extended.Server.Model.Entity.Announcement;
 using Snap.Hutao.Extended.Server.Model.Entity.GachaLog;
 using Snap.Hutao.Extended.Server.Model.Entity.HardChallenge;
+using Snap.Hutao.Extended.Server.Model.Entity.Injection;
 using Snap.Hutao.Extended.Server.Model.Entity.Passport;
 using Snap.Hutao.Extended.Server.Model.Entity.Redeem;
 using Snap.Hutao.Extended.Server.Model.Entity.RoleCombat;
@@ -125,6 +126,12 @@ public sealed class AppDbContext : IdentityDbContext<HutaoUser, IdentityRole<int
     public DbSet<UnlockerBanned> UnlockerBanned { get; set; } = default!;
     #endregion
 
+    #region Injection
+    public DbSet<InjectionPolicy> InjectionPolicies { get; set; } = default!;
+
+    public DbSet<InjectionMachineGrant> InjectionMachineGrants { get; set; } = default!;
+    #endregion
+
     internal Task LockAccountAsync(int userId)
     {
         // With a transaction open, serialize state changes for the same account.
@@ -178,5 +185,16 @@ public sealed class AppDbContext : IdentityDbContext<HutaoUser, IdentityRole<int
             Id = TurnstileSettings.SettingsId,
             Revision = Guid.Empty,
         });
+
+        modelBuilder.Entity<InjectionPolicy>().HasData(new InjectionPolicy
+        {
+            Id = InjectionPolicy.SingletonId,
+            Mode = InjectionAccessMode.Disabled,
+            Revision = Guid.Empty,
+        });
+
+        modelBuilder.Entity<InjectionMachineGrant>()
+            .HasIndex(grant => grant.DeviceHash)
+            .IsUnique();
     }
 }

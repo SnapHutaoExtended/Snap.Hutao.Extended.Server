@@ -212,3 +212,10 @@
 ## 跨仓协作
 
 任务分派、文件写入边界和交接遵循[开发与 Agent 协作规范](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Docs/blob/main/docs/zh/development/engineering/collaboration.md)。本仓库及相邻服务的行为、演练和回滚见[云服务与公共 API 维护](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Docs/blob/main/docs/zh/development/engineering/services.md)。多仓工作区可直接读取同级 Docs 仓库的 `docs/zh/development/engineering/`。修改 API 消费契约、共享库结构或公共资源时，向相关实现者交接受影响版本、兼容方案和验证结果。
+
+## 普通游戏注入授权
+
+- `/Injection/Status` 与 `/Injection/Artifact/{gameVersion}` 需要有效的胡桃通行证 Bearer 和 `x-hutao-device-id`，每次请求实时检查账号、全局或指定机器策略。状态只签发短时 ES256 租约；客户端验证租约和产物哈希。旧 `/Features/LaunchRestrictions` 的只读停用声明为兼容保留。
+- 注入策略存储在 `injection_policy`，默认 `Disabled`；`SelectedMachines` 的机器摘要存储在 `injection_machine_grant`，只保存设备标识的 SHA-256。每台机器可设置到期时间。维护者通过 `/Injection/Admin/*` 管理，接口要求数据库 `IsMaintainer`。
+- 产物目录由 `App:Injection:ArtifactDirectory` 指定，按游戏版本读取 `manifest.json` 与清单声明的 ZIP。租约私钥由 `App:Injection:LeaseSigningPrivateKeyPkcs8Base64` 提供，缺失时状态返回不允许。客户端公开源码内固定 ES256 公钥用于验签；该租约用于协议和审计，不宣称阻止主动修改客户端的用户。
+- 客户端默认只加载通过 Authenticode 校验且签名证书 SHA-256 固定在 `InjectionPluginSignatureVerifier` 的注入 DLL；产物哈希同时由清单和租约绑定。打包脚本为 `scripts/Pack-InjectionBundle.ps1`。
