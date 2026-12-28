@@ -208,3 +208,7 @@
 - 邮件通过有界后台队列复用 SMTP。取得队列名额后才预留发码配额并替换当前验证码。SMTP 接受邮件后的连接清理异常只记录错误类型。进程重启或投递失败后可以重发。请勿记录验证码、邮箱全文或凭证。相关接口沿用 `/api/web` 的请求过滤和 `no-store`。
 - 自助换绑在数据库提交前清理两个地址的旧桌面验证码，避免旧凭证在新绑定生效后仍可使用。清理后若数据库提交失败，需要重新申请受影响的桌面验证码。
 - `WebPortalHttpTests` 的个人中心集成测试使用隔离 MySQL、Redis、模拟邮件与 GitHub。每次运行使用独立 Redis 前缀并只清理自己的键。先构建静态网站，再运行 `browser/portal.cjs` 验证翻卡、找回密码、个人中心和筛选菜单。
+
+## 跨仓协作
+
+任务分派、文件写入边界和交接遵循[开发与 Agent 协作规范](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Docs/blob/main/docs/zh/development/engineering/collaboration.md)。本仓库及相邻服务的行为、演练和回滚见[云服务与公共 API 维护](https://github.com/SnapHutaoExtended/Snap.Hutao.Extended.Docs/blob/main/docs/zh/development/engineering/services.md)。多仓工作区可直接读取同级 Docs 仓库的 `docs/zh/development/engineering/`。修改 API 消费契约、共享库结构或公共资源时，向相关实现者交接受影响版本、兼容方案和验证结果。
